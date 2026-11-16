@@ -112,12 +112,24 @@ jobs:
             exit 1
           fi
 
-      # A dependency advisory is not a build failure — this project's one
-      # known advisory is transitive and cannot be fixed without a lockfile
-      # decision the owner has deliberately deferred. So it is reported, not
-      # enforced: the same asymmetry the catalog uses for links that return
-      # 401/403, where the honest answer is "unverified", not "broken".
-      # `|| true` keeps the job green while still putting the finding in the log
-      # where it is greppable and impossible to have never seen.
-      - name: Report dependency advisories (non-blocking)
+      # An advisory in a *production* dependency is different from one in a build
+      # tool: the first ships to a reader, the second only runs here. So the
+      # production set is enforced and the development set is reported.
+      #
+      # Production dependencies were clean on 2026-11-16, after `vite` 8.3.1 ->
+      # 8.3.8 (four advisories: `launch-editor` command execution on Windows and
+      # two out-of-`server.fs` file disclosures). The blocking check is what
+      # stops the next one arriving unnoticed, which is how this one got in.
+      - name: Fail on advisories in production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Reported, not enforced — the same asymmetry the catalog uses for links
+      # that return 401/403, where the honest answer is "unverified", not
+      # "broken". What remains after the line above are two lint-time tools
+      # (`minimatch` through eslint, `zod` through eslint-plugin-react-hooks),
+      # neither of which reaches a reader's browser, and fixing them means a
+      # lockfile decision the owner has deliberately deferred. `|| true` keeps
+      # the job green while still putting the finding in the log where it is
+      # greppable and impossible to have never seen.
+      - name: Report advisories in dev dependencies (non-blocking)
         run: npm audit --audit-level=high || true

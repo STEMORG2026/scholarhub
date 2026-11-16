@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.53.1] - 2026-11-16
+
+### Fixed — the HIGH advisory in a production dependency, and the gate that let it in
+
+`npm audit --omit=dev` reported **one high-severity advisory**: `vite@8.3.1` stood inside the
+vulnerable range for four advisories — three in `launch-editor` (Windows command execution and a
+bypassable `fs.existsSync` existence check) and two where Vite itself could serve files from outside
+`server.fs.allow`, plus a `?vite-wasm-instance` read of the first four bytes of such a file. That set
+is reachable through the dev and preview servers, which this project runs locally and in CI's build
+step, so "it is only the build tool" was the wrong place to draw the line for the sandbox-breaking
+ones.
+
+**Bumped `vite` 8.3.1 → 8.3.8**, exact-pinned as the rest of the manifest is. `npm audit --omit=dev`
+now reports **0 vulnerabilities**. The rebuild moved the main bundle from **501,044 → 501,287 bytes**,
+still under the 512,000-byte ceiling CI enforces, and `npm run test:browser` passes on the new
+version — which matters more than the unit gate here, because it is the one check that actually
+exercises `vite preview` rather than merely importing the modules it builds.
+
+**Why it had been sitting there:** the CI step was `npm audit --audit-level=high || true`, justified by
+a comment claiming "this project's one known advisory is transitive and cannot be fixed without a
+lockfile decision the owner has deliberately deferred". That sentence had outlived its subject — the
+advisory it described was fixed releases ago, and the step had quietly been reporting a *fixable*
+production advisory on every run for months, in a log nobody was told was supposed to stay empty.
+
+So the step is now split by reach:
+
+- **`npm audit --omit=dev --audit-level=high` — blocking.** A production advisory ships to a reader.
+- **`npm audit --audit-level=high` — reported, not enforced.** What remains are two lint-time tools
+  (`minimatch` through eslint, `zod` through eslint-plugin-react-hooks); neither reaches the browser,
+  and fixing them is a lockfile decision, not a bug. Reported in the log, as before.
+
+`npm test` stays at **302 / 302**, 0 errors / 0 warnings from both validators, 28 renders, coverage
+95.68 / 87.67 / 95.45. The lockfile gained seven entries, all optional wasm fallbacks for rolldown
+(`@rolldown/binding-wasm32-wasi` and its `@emnapi` / `@napi-rs` helpers); none is installed here.
+
 ## [0.53.0] - 2026-11-16
 
 ### Changed — one source for the grade bar: the catalog scalar is gone
