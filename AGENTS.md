@@ -30,6 +30,7 @@ npm run dev          # start Vite dev server
 npm test             # the canonical gate: lint, tests with coverage floors, catalog validation, requirements validation, then the render smoke test
 npm run test:render  # just the render smoke test (every view, empty + populated browser)
 npm run check:links  # catalog validation plus a liveness probe of every official link (needs network)
+npm run check:secrets  # gitleaks over the full git history (needs the `gitleaks` 8.x binary on PATH)
 npm run build        # production build to dist/
 npm run preview      # preview production build
 node scripts/validate-catalog.mjs  # standalone catalog validation
@@ -189,12 +190,12 @@ Four layers, and only the last two are authoritative:
 
    **`pre-commit` is kept cheap on purpose.** A hook slow enough to be annoying is a hook people learn to skip with `--no-verify`, and then it protects nothing. Anything slower belongs at push time.
 
-   **The secret scan is a heuristic, not a scanner.** It looks only at lines being *added*, requires both a credential-shaped name and a 20+ character value, skips anything containing `CANARY`, `example`, `placeholder` or `redacted`, and honours an inline `secret-scan:allow`. It has no entropy model and cannot catch a credential already in the tree. It is not a substitute for the repository-level scanning tracked as `SUP-007`.
+   **The secret scan here is a heuristic, and the real one runs in CI.** This stage looks only at lines being *added*, requires both a credential-shaped name and a 20+ character value, skips anything containing `CANARY`, `example`, `placeholder` or `redacted`, and honours an inline `secret-scan:allow`. It has no entropy model and cannot catch a credential already in the tree — which is exactly the case that matters, since a committed key survives its own deletion in every clone. The authority is `npm run check:secrets` (gitleaks over `--log-opts=--all`), run by `verify` on every pull request and every push to `main`. The hook stays a pre-filter: it catches the mistake in the two seconds after it is made, and the scanner catches everything else, including the cases the pre-filter was never able to see.
 
    **None of this is the authority.** A hook is a pre-flight: passing it means the cheap defects are gone, not that the change is correct. CI re-runs everything, and the merge gate is what actually stops a bad change.
 
 2. **Local gate (fast, bypassable).** `npm test` and `npm run build`, roughly five seconds together. Bypassable by simply not typing them, which is why they cannot be the last line of defence.
-3. **Remote CI.** `.github/workflows/ci.yml` runs `npm ci`, `npm test`, `npm run build` and a build-artifact assertion on every pull request and every push to `main`. It invokes the same canonical command as layer 2, deliberately — a CI job with its own private check list drifts from what a developer can reproduce.
+3. **Remote CI.** `.github/workflows/ci.yml` runs the full-history secret scan, `npm ci`, `npm test`, `npm run build` and a build-artifact assertion on every pull request and every push to `main`. It invokes the same canonical commands as layer 2 plus `npm run check:secrets`, deliberately — a CI job with its own private check list drifts from what a developer can reproduce.
 4. **The merge gate (authoritative).** The `verify` check is a **required status check**, with `strict_required_status_checks_policy` on, so a PR cannot merge while it is red *or* while the branch is behind `main`. Verified by attempting a direct push and reading the rejection: `Required status check "verify" is expected`.
 
 **The context name is exactly `verify`** — the *job's* `name:` in the workflow, not the workflow's `name:`. If the job is ever renamed, the ruleset must be updated in the same change or the gate waits forever for a check that no longer reports.
@@ -203,7 +204,7 @@ Four layers, and only the last two are authoritative:
 
 | Workflow | Job(s) | Gates a merge? |
 |---|---|---|
-| `ci.yml` | `verify` | **Yes** — the merge gate |
+| `ci.yml` | `verify` | **Yes** — the merge gate, and the secret scan runs inside it |
 | `browser.yml` | `browser` | **Yes** — required as of v0.55.0 |
 | `conventions.yml` | `Branching Strategy`, `Conventional Commits`, `Branch protection still matches its documentation` | **Two of the three** — the first two are required; the protection job reports |
 | `action-pins.yml` | `Every action is pinned to a commit SHA` | **Yes** — required |
@@ -219,6 +220,12 @@ Four layers, and only the last two are authoritative:
 `browser.yml` is separate for the same reason, with a different asymmetry: its suite needs a ~200 MB Chromium download before it can run, which `npm test` does not and should not require. Keeping it out of `ci.yml` leaves the merge gate's duration unchanged — the jobs are independent, so its cost is paid in parallel.
 
 It became a **required** check in v0.55.0, through the same three-file edit the policy checks needed: the ruleset, `scripts/check-branch-protection.mjs`, and `.github/BRANCH-PROTECTION.md` in one change, in that order of proof — the verifier failed first, naming `browser`, and the live ruleset was changed second. It is the first required check produced by a workflow a branch has to *contain*, so a branch cut before `browser.yml` landed reports nothing and waits; a rebase fixes it. That trap is written down in `BRANCH-PROTECTION.md` because it is the one way a required check can deadlock without anything being broken.
+
+**The secret scan is a step inside `verify`, not a workflow of its own.** Two costs make it a bad candidate for a separate required check: a workflow of its own would need its own full-history checkout and its own ~10 MB download, and — more importantly — every new required context is a new way to deadlock a pull request (the `browser` trap in v0.55.0). Running it inside `verify` means **a leaked credential blocks a merge with no ruleset change at all**, and the scan cannot be green in one place and missing in another.
+
+The binary is downloaded at a pinned version and verified against a pinned SHA-256 rather than installed through `gitleaks/gitleaks-action`, which requires a `GITLEAKS_LICENSE` secret for **organisation-owned** repositories and fails closed without one — a step that would go red for a reason having nothing to do with this code. Between a mutable action tag and a checksum that is reviewed in a commit, the checksum is the stronger claim.
+
+The one allowlisted string is the deliberate fixture in `src/chat.test.js`, and it is allowlisted **by sentinel, not by fingerprint**: a `.gitleaksignore` entry is `commit:file:rule:line`, so the same string in a later commit — or quoted in a document, which `USA-AUDIT-TRIAGE-2026-10-31.md` does — needs a new entry each time. Allowlisting `sk-test-…` with a dash is also narrowly safe: every provider that issues such keys uses `sk_test_` (underscore), and the pattern requires hexadecimal, so no live key can match it. **Never allowlist a path** here: the test file is the likeliest place for a realistic-looking secret to be pasted.
 
 **`check:protection` is a job here rather than a required check, on purpose.** It reads the live ruleset over the network; making it required would mean a GitHub API outage blocks every merge. It is still run on every pull request, so a drift from `.github/BRANCH-PROTECTION.md` is visible immediately.
 

@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.56.0] - 2026-11-16
+
+### Added — real secret scanning over the whole history, gating `verify`
+
+`SUP-007` from the 2026-10-31 audit, and the only finding in that report worth acting on. Until now
+the only secret guard was stage 1 of `githooks/pre-commit`: a regex pre-filter over *added lines*
+that its own header describes as "NOT a substitute for real secret scanning". It could not see the
+case that matters, a credential already in the history, because deleting a committed key does not
+remove it from a single clone.
+
+`verify` now runs `npm run check:secrets` — gitleaks 8.30.1 over `--log-opts=--all` — after a
+full-history checkout. **The scan is a step inside `verify` rather than a workflow of its own**, so a
+leaked credential blocks a merge without adding a sixth required context: the `browser` promotion in
+v0.55.0 showed what a new required check costs, and this one needs no ruleset change at all.
+
+**Two decisions were made by running the tool, not by reading its documentation.**
+
+1. **The allowlist is a sentinel, not a `.gitleaksignore` fingerprint.** The triage predicted "one
+   fingerprint on day one". The first full-history run found the fixture **twice** —
+   `src/chat.test.js:27` where it is defined, and `USA-AUDIT-TRIAGE-2026-10-31.md:98` where the
+   triage quotes it — because a fingerprint is `commit:file:rule:line` and names one commit. The
+   config therefore allowlists `sk-test-<hex>` with `regexTarget = "match"`: the narrowest thing
+   that is also stable. It is deliberately not a path allowlist, which would blind the scanner in
+   the file most likely to hold a realistic-looking string.
+2. **The binary is checksum-pinned, not `gitleaks/gitleaks-action`.** That action requires a
+   `GITLEAKS_LICENSE` secret for organisation-owned repositories and fails closed without one, so
+   the step would have gone red for a reason unrelated to this code. CI downloads the pinned
+   v8.30.1 tarball and verifies the SHA-256 published in the release's own `checksums.txt`
+   (`551f6fc8…2470eb`) before installing it. This also corrects the note in the v0.52.0 entry that
+   this needed "a paid gitleaks licence": the scanner is free and Apache-2.0; it is the GitHub
+   *action* wrapper that is licensed for organisations, and using the binary directly avoids it.
+
+**Both controls were run, and the scanner was proved still able to fail.** Full history: 72 commits,
+1.97 MB, **0 findings**, exit 0. Then the same config against a scratch repository with planted
+credentials: `ghp_…`, `xoxb-…`, `sk_test_…` and a generic `password = …` were each reported, so the
+allowlist did not disable the ruleset. `sk-test-` with a dash is not a format any provider issues —
+Stripe's test mode is `sk_test_` with an underscore — and the pattern requires hexadecimal, so no
+live key can match it.
+
+The honest limits: the scan reads history, so the first pull request after this lands pays a
+full-history checkout (a few seconds at 72 commits / 2 MB); it will not catch a key that was never
+committed; and `npm run check:secrets` fails on a machine without the `gitleaks` binary, which is why
+it is not a stage of `npm test` — `npm test` must stay runnable with nothing but `npm ci`.
+
 ## [0.55.0] - 2026-11-16
 
 ### Changed — the `browser` check is required, so the eligibility flow can block a merge

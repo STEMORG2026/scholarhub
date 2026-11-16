@@ -171,6 +171,10 @@ not read), three of its test-layout findings were fixed by five commits it never
 genuinely valuable recommendation — real secret scanning in CI — arrives with a false-positive
 allowlist cost it could not have known about, which is exactly what running it reveals.
 
-**Status: triaged, nothing acted on yet.** The candidates, in order: `SUP-007` with the
-allowlist, axe in the browser suite, `CQ-013`, a rollback paragraph, and re-running the scan to
-get a diff against a 5-commit-newer tree.
+**Status: triaged; `SUP-007` acted on in v0.56.0** — gitleaks over the full history, gating
+`verify`. Its predicted cost was one allowlist entry and the real cost was a different one: the
+first full run reported the same fixture twice, at `src/chat.test.js:27` and at this document's own
+line 98 where it is quoted, so a commit-pinned `.gitleaksignore` fingerprint would have needed two
+entries and a third after any edit to either file. v0.56.0 allowlists the sentinel in
+`.gitleaks.toml` instead. Everything else here is untouched: axe in the browser suite, `CQ-013`, a
+rollback paragraph, and re-running the scan to get a diff against a 6-commit-newer tree.

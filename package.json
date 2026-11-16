@@ -1,6 +1,6 @@
 {
   "name": "scholarhub",
-  "version": "0.55.0",
+  "version": "0.56.0",
   "private": false,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "build": "vite build",
     "check:links": "node scripts/validate-catalog.mjs --links",
     "check:protection": "node scripts/check-branch-protection.mjs",
+    "check:secrets": "gitleaks git --log-opts=--all --config .gitleaks.toml --redact --no-banner --exit-code 1",
     "hooks:install": "git config core.hooksPath githooks",
     "lint": "eslint .",
     "preview": "vite preview --host 0.0.0.0",

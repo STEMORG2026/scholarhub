@@ -17,6 +17,19 @@ That shapes the threat model in two directions:
 The most valuable thing to report is therefore a way in which **data leaves the browser when it
 should not**, or a way in which the app **claims something is true that is not**.
 
+## What is scanned automatically
+
+Since v0.56.0 the full git history is scanned for secrets with [gitleaks](https://github.com/gitleaks/gitleaks)
+on every pull request and every push to `main` (`npm run check:secrets`, configuration in
+[`.gitleaks.toml`](.gitleaks.toml)). This repository stores no credentials of its own; the scan
+exists because a key pasted into a commit stays in every clone after it is deleted, and because the
+only other guard was a local heuristic with no entropy model. The single allowlisted string is a
+deliberate fixture that asserts a key is sent in a header and never in the body.
+
+Production dependencies are checked with `npm audit --omit=dev` on every pull request, and the
+release workflow attests build provenance with Sigstore. CodeQL and OpenSSF Scorecard run
+separately and report to the Security tab.
+
 ## Supported versions
 
 Only the tip of `main` is supported. There are no maintained release branches and no backports.
