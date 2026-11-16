@@ -26,7 +26,6 @@
         "Must reside in the country of nomination at the time of application",
         "Additional requirements differ by country of citizenship; check the home-country Fulbright commission or U.S. embassy"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "english": "A recommended recent score of at least TOEFL 550 paper-based, TOEFL iBT 79-80, or IELTS 6.5 overall. Scores are submitted to IIE using institutional code 2326."
       },
@@ -76,7 +75,7 @@
     "deadline": null,
     "deadline_notes": "Solicitation NSF 26-526, due 8:00 p.m. ET: 19 Oct 2026 Life Sciences; 20 Oct 2026 Computer and Information Science and Engineering, Materials Research, Psychology, Social Sciences; 22 Oct 2026 Engineering; 23 Oct 2026 Chemistry, Geosciences, Mathematical Sciences, Physics and Astronomy.",
     "duration": "Three years of support within a five-year fellowship period",
-    "eligibility": {"nationality": ["U.S. citizens, nationals, or permanent residents"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Field eligibility, enrollment-stage rules, and deadlines are defined in the current solicitation. Approximately 1,500 fellowships are estimated."},
+    "eligibility": {"nationality": ["U.S. citizens, nationals, or permanent residents"], "language_requirements": {}, "age_limit": null, "other": "Field eligibility, enrollment-stage rules, and deadlines are defined in the current solicitation. Approximately 1,500 fellowships are estimated."},
     "benefits": ["Stipend", "Education allowance"],
     "application_url": "https://www.nsf.gov/funding/opportunities/grfp-nsf-graduate-research-fellowship-program",
     "official_url": "https://www.nsf.gov/funding/opportunities/grfp-nsf-graduate-research-fellowship-program",
@@ -121,7 +120,6 @@
       "nationality": [
         "International applicants; exact rules vary by route"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Application routes, degree availability, language, and deadlines vary by host university and bilateral program."
@@ -174,7 +172,6 @@
       "nationality": [
         "Varies by scholarship"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Scholarship options and eligibility are published by Tsinghua's graduate admissions office."
@@ -218,7 +215,7 @@
     "deadline": null,
     "deadline_notes": "The database index page does not publish deadlines; each programme's detail page states its own application requirements and dates.",
     "duration": "Call-specific",
-    "eligibility": {"nationality": ["Varies by program and country of origin"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Use DAAD's scholarship database with your country of origin and intended subject to find applicable calls."},
+    "eligibility": {"nationality": ["Varies by program and country of origin"], "language_requirements": {}, "age_limit": null, "other": "Use DAAD's scholarship database with your country of origin and intended subject to find applicable calls."},
     "benefits": ["May include monthly scholarship payment", "May include additional allowances"],
     "application_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
     "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
@@ -250,7 +247,7 @@
     "deadline": null,
     "deadline_notes": "Most programmes accept applications between October and January for courses starting the following academic year; each consortium sets its own dates.",
     "duration": "1 to 2 academic years (60, 90 or 120 ECTS credits)",
-    "eligibility": {"nationality": ["Worldwide applicants; individual program rules apply"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Applicants must hold a bachelor's degree or be in their final year of bachelor studies, and graduate before the programme starts. Scholarships are tied to specific listed joint master's programmes."},
+    "eligibility": {"nationality": ["Worldwide applicants; individual program rules apply"], "language_requirements": {}, "age_limit": null, "other": "Applicants must hold a bachelor's degree or be in their final year of bachelor studies, and graduate before the programme starts. Scholarships are tied to specific listed joint master's programmes."},
     "benefits": ["Participation costs", "Travel and visa contribution", "Living allowance"],
     "application_url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
     "official_url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
@@ -282,7 +279,7 @@
     "deadline": null,
     "deadline_notes": "Applications open in August 2026 and close in October 2026; the exact closing date depends on your country/territory page. Successful candidates must submit an unconditional UK offer by 17:00 BST on 8 July 2027.",
     "duration": "One-year taught master's course",
-    "eligibility": {"nationality": ["Citizens of eligible Chevening countries or territories"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Applicants must meet current work-experience, course, and return-home requirements; check official eligibility page."},
+    "eligibility": {"nationality": ["Citizens of eligible Chevening countries or territories"], "language_requirements": {}, "age_limit": null, "other": "Applicants must meet current work-experience, course, and return-home requirements; check official eligibility page."},
     "benefits": ["Tuition", "Living costs", "Travel support (per scheme terms)"],
     "application_url": "https://www.chevening.org/scholarships/",
     "official_url": "https://www.chevening.org/scholarships/",
@@ -315,7 +312,7 @@
     "deadline": null,
     "deadline_notes": "Applications are submitted by French institutions, not by students directly. Check the annual call and the institution's own nomination deadline.",
     "duration": "Master's: up to 12 months (M2), 24 months (M1) or 36 months (engineering degree). Doctorate: 12 to 36 months.",
-    "eligibility": {"nationality": ["Foreign nationals; age and prior-study rules apply"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Candidates are nominated by French institutions; applications sent directly by students are declared ineligible. Engineering Sciences is one of the seven eligible fields."},
+    "eligibility": {"nationality": ["Foreign nationals; age and prior-study rules apply"], "language_requirements": {}, "age_limit": null, "other": "Candidates are nominated by French institutions; applications sent directly by students are declared ineligible. Engineering Sciences is one of the seven eligible fields."},
     "benefits": ["Monthly allowance (master's €1,200 / doctorate €2,100 from January 2026)", "International and national transport", "Insurance and housing-search support", "Cultural activities"],
     "application_url": "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
     "official_url": "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
@@ -347,7 +344,7 @@
     "deadline": null,
     "deadline_notes": "Application opening and closing dates are set by each participating institution; the 2026-2027 round opened on 1 November 2025.",
     "duration": "Institution-dependent",
-    "eligibility": {"nationality": ["Non-EEA nationality — the scheme states the criterion as \"Your nationality is non-EEA\"; the EEA is the EU-27 plus Iceland, Liechtenstein and Norway"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Applicants must not already hold a degree from an institution in the Netherlands. Availability, value, and deadlines are determined by participating institutions."},
+    "eligibility": {"nationality": ["Non-EEA nationality — the scheme states the criterion as \"Your nationality is non-EEA\"; the EEA is the EU-27 plus Iceland, Liechtenstein and Norway"], "language_requirements": {}, "age_limit": null, "other": "Applicants must not already hold a degree from an institution in the Netherlands. Availability, value, and deadlines are determined by participating institutions."},
     "benefits": ["One-off €5,000 contribution in the first year of study"],
     "application_url": "https://www.studyinnl.org/finances/nl-scholarship",
     "official_url": "https://www.studyinnl.org/finances/nl-scholarship",
@@ -411,7 +408,7 @@
     "deadline": "2026-11-30",
     "deadline_notes": "Application window: 1 November to 30 November 2026, 23:59 MEZ, for a start in the HS27 master's programme.",
     "duration": "Master's program duration",
-    "eligibility": {"nationality": ["International applicants"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "For outstanding applicants to ETH master's programmes (no MAS); selection criteria are published by ETH."},
+    "eligibility": {"nationality": ["International applicants"], "language_requirements": {}, "age_limit": null, "other": "For outstanding applicants to ETH master's programmes (no MAS); selection criteria are published by ETH."},
     "benefits": ["Study and living cost grant", "Mentorship", "ETH Foundation network"],
     "application_url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html",
     "official_url": "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html",
@@ -443,7 +440,7 @@
     "deadline": null,
     "deadline_notes": "Opening and closing dates are published per participating country.",
     "duration": "Award and course dependent",
-    "eligibility": {"nationality": ["Citizens of one of the participating countries named by DFAT — 25 in Africa, 17 in Asia and 17 in the Pacific"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Eligibility and priority fields vary by participating country; check the relevant country profile. Scholars must leave Australia for a minimum of two years after completing the award."},
+    "eligibility": {"nationality": ["Citizens of one of the participating countries named by DFAT — 25 in Africa, 17 in Asia and 17 in the Pacific"], "language_requirements": {}, "age_limit": null, "other": "Eligibility and priority fields vary by participating country; check the relevant country profile. Scholars must leave Australia for a minimum of two years after completing the award."},
     "benefits": ["Full tuition fees", "Return economy air travel", "One-off establishment allowance", "Contribution to Living Expenses (fortnightly)", "Introductory Academic Program", "Overseas Student Health Cover", "Pre-course English fees where required", "Supplementary academic support and fieldwork travel where applicable"],
     "application_url": "https://www.dfat.gov.au/people-to-people/australia-awards/australia-awards-scholarships",
     "official_url": "https://www.dfat.gov.au/people-to-people/australia-awards",
@@ -536,7 +533,7 @@
     "deadline": null,
     "deadline_notes": "No separate application: applicants are automatically considered when they apply for a graduate research course by that course's closing date. Around 600 scholarships are offered.",
     "duration": "One or more years (fee offset up to 2 years Masters by Research / 4 years doctoral)",
-    "eligibility": {"nationality": ["Domestic and international applicants; course and merit rules apply"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Applicants must have applied for and meet the requirements for a graduate research degree at the University of Melbourne, or be currently enrolled. Stipend awards are ranked by prior academic results and research potential."},
+    "eligibility": {"nationality": ["Domestic and international applicants; course and merit rules apply"], "language_requirements": {}, "age_limit": null, "other": "Applicants must have applied for and meet the requirements for a graduate research degree at the University of Melbourne, or be currently enrolled. Stipend awards are ranked by prior academic results and research potential."},
     "benefits": ["Full fee offset (up to 2 years Masters by Research / 4 years doctoral)", "Living allowance of A$41,100 per year pro rata (2027 full-time study rate)", "Relocation grant of A$2,000 from other Australian states/territories or A$3,000 from outside Australia", "Overseas Student Health Cover (single membership) for international students"],
     "application_url": "https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships",
     "official_url": "https://scholarships.unimelb.edu.au/awards/graduate-research-scholarships",
@@ -580,7 +577,6 @@
         "Pacific applicants are covered by a separate list (Fiji postgraduate only, French Pacific, Kiribati, Naoero, Niue, the North Pacific states, Papua New Guinea, Samoa, Solomon Islands, Tonga, Tuvalu and Vanuatu)",
         "Cook Islands scholars apply through their own government scheme instead"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Levels available depend on the country. For countries on the Asian list the levels are postgraduate only: Postgraduate Certificate (6 months), Postgraduate Diploma (1 year), Master’s Degree (1-2 years) and PhD (3.5 years). Undergraduate study is NOT available to those applicants — it is offered to Timor-Leste only. The programme states that it aims for scholars to commence study from Semester 1 of the year after they submit their application, and that it only accepts applications from citizens of the countries on its list. Study subjects are recommended per country against that country’s social and economic needs, so the field list is country-specific rather than universal."
@@ -656,7 +652,6 @@
       "nationality": [
         "International students meeting current award rules"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Check current eligibility, deadlines, and eligible undergraduate programmes on the official scholarship page."
@@ -699,7 +694,7 @@
     "deadline": null,
     "deadline_notes": "The first application campaign for the 2026 intake opened on 25 November 2025, and the programme announced 'RESCO Admissions 2026 Closed!' on 19 May 2026. Dates for the next intake were not published when this record was checked.",
     "duration": "Two years across four European institutions",
-    "eligibility": {"nationality": ["Worldwide applicants; Erasmus Mundus rules apply"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Delivered across Budapest (Hungary), A Coruña (Spain), Braga & Guimarães (Portugal) and Le Havre (France), with a 4 to 6 month internship in Europe or worldwide."},
+    "eligibility": {"nationality": ["Worldwide applicants; Erasmus Mundus rules apply"], "language_requirements": {}, "age_limit": null, "other": "Delivered across Budapest (Hungary), A Coruña (Spain), Braga & Guimarães (Portugal) and Le Havre (France), with a 4 to 6 month internship in Europe or worldwide."},
     "benefits": ["Erasmus Mundus scholarship where awarded", "Joint European degree"],
     "application_url": "https://resco-master.eu/admission/",
     "official_url": "https://resco-master.eu/",
@@ -731,7 +726,7 @@
     "deadline": null,
     "deadline_notes": "Three calls for the 2026/2027 edition: 15 February 2026 (first call, the only call offering EU scholarships), 30 April 2026 (second call), 15 June 2026 (third call). All three had passed when this record was checked, although the programme homepage still advertises the third call as open. The European Union has funded TERRA for five editions.",
     "duration": "Each academic year runs September to July",
-    "eligibility": {"nationality": ["Worldwide applicants"], "gpa_minimum": null, "language_requirements": {"english": "IELTS 6.5, TOEFL iBT 72, or TOEFL paper-based 525"}, "age_limit": null, "other": "Applicants need a degree in Civil Engineering, Architecture or equivalent: a bachelor's with 240 ECTS credits, or bachelor's plus master's totalling 300 ECTS (mandatory for mobility tracks including UNIFI). Two recommendation letters, a motivation letter, transcripts and proof of English proficiency are required."},
+    "eligibility": {"nationality": ["Worldwide applicants"], "language_requirements": {"english": "IELTS 6.5, TOEFL iBT 72, or TOEFL paper-based 525"}, "age_limit": null, "other": "Applicants need a degree in Civil Engineering, Architecture or equivalent: a bachelor's with 240 ECTS credits, or bachelor's plus master's totalling 300 ECTS (mandatory for mobility tracks including UNIFI). Two recommendation letters, a motivation letter, transcripts and proof of English proficiency are required."},
     "benefits": ["Erasmus Mundus scholarships (first call only)", "Consortium scholarships", "5% of all grants reserved for students with special educational needs"],
     "application_url": "https://msc-terra.org/applications/",
     "official_url": "https://msc-terra.org/",
@@ -763,7 +758,7 @@
     "deadline": null,
     "deadline_notes": "Two next application deadlines are published: 15 October 2026 and 13 November 2026.",
     "duration": "Two years, taught entirely in English",
-    "eligibility": {"nationality": ["Worldwide applicants; Erasmus Mundus rules apply"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Theoretical and applied training in materials science and the physics of materials, applied to pharmaceuticals and biopharmaceuticals. The programme also documents alternative funding routes for applicants who do not hold a scholarship."},
+    "eligibility": {"nationality": ["Worldwide applicants; Erasmus Mundus rules apply"], "language_requirements": {}, "age_limit": null, "other": "Theoretical and applied training in materials science and the physics of materials, applied to pharmaceuticals and biopharmaceuticals. The programme also documents alternative funding routes for applicants who do not hold a scholarship."},
     "benefits": ["Erasmus Mundus scholarship where awarded", "Two-year joint European degree"],
     "official_url": "https://www.master-biopham.eu/",
     "description": "Erasmus Mundus Joint Master providing theoretical and applied training in materials science and the physics of materials, applied to pharmaceuticals and biopharmaceuticals. Taught entirely in English.",
@@ -793,7 +788,7 @@
     "currency": "EUR",
     "deadline": null,
     "deadline_notes": "No application dates were published on the programme homepage when this record was checked.",
-    "eligibility": {"nationality": ["Worldwide applicants; Erasmus Mundus rules apply"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Course content covers fluid mechanics, materials science, aerospace structures, energy and propulsion systems, and engineering management. Taught across Bordeaux (France), Louvain-la-Neuve (Belgium) and Cottbus (Germany)."},
+    "eligibility": {"nationality": ["Worldwide applicants; Erasmus Mundus rules apply"], "language_requirements": {}, "age_limit": null, "other": "Course content covers fluid mechanics, materials science, aerospace structures, energy and propulsion systems, and engineering management. Taught across Bordeaux (France), Louvain-la-Neuve (Belgium) and Cottbus (Germany)."},
     "benefits": ["Joint diploma awarded by three European universities", "Links to aerospace industry partners"],
     "official_url": "https://tfmasa.com/",
     "description": "Erasmus Mundus joint master in transfers, fluids and materials for sustainable aeronautics, taught across France, Belgium and Germany, with a materials science and composite structures core.",
@@ -824,7 +819,7 @@
     "deadline": null,
     "deadline_notes": "Published 2026/2027 cycle: master's applications through University Admissions ran 16 October 2025 to 15 January 2026; the SI scholarship portal was open 9-25 February 2026 and closes at 14:59 CET on the final day; the scholarship announcement was 23 April 2026. The call was marked closed when this record was checked.",
     "duration": "One- or two-year master's studies, beginning in the autumn semester",
-    "eligibility": {"nationality": ["Armenia", "Azerbaijan", "Bangladesh", "Belarus", "Bolivia", "Brazil", "Colombia", "Ecuador", "Egypt", "Ethiopia", "Georgia", "Guatemala", "Indonesia", "Iraq", "Jordan", "Kenya", "Liberia", "Malaysia", "Mexico", "Moldova", "Morocco", "Nigeria", "Peru", "Philippines", "Rwanda", "Senegal", "South Africa", "Tanzania", "Thailand", "Uganda", "Ukraine", "Uzbekistan", "Vietnam", "Zambia"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Eligibility is restricted to citizens of the 34 listed countries. Applicants must be liable to pay tuition fees at a Swedish university, have applied through University Admissions, be admitted to an eligible master's programme on the admissions announcement day, and demonstrate both work experience (at least 3,000 hours for most listed countries) and leadership experience. Fields of study include STEM."},
+    "eligibility": {"nationality": ["Armenia", "Azerbaijan", "Bangladesh", "Belarus", "Bolivia", "Brazil", "Colombia", "Ecuador", "Egypt", "Ethiopia", "Georgia", "Guatemala", "Indonesia", "Iraq", "Jordan", "Kenya", "Liberia", "Malaysia", "Mexico", "Moldova", "Morocco", "Nigeria", "Peru", "Philippines", "Rwanda", "Senegal", "South Africa", "Tanzania", "Thailand", "Uganda", "Ukraine", "Uzbekistan", "Vietnam", "Zambia"], "language_requirements": {}, "age_limit": null, "other": "Eligibility is restricted to citizens of the 34 listed countries. Applicants must be liable to pay tuition fees at a Swedish university, have applied through University Admissions, be admitted to an eligible master's programme on the admissions announcement day, and demonstrate both work experience (at least 3,000 hours for most listed countries) and leadership experience. Fields of study include STEM."},
     "benefits": ["Full tuition fee coverage, paid directly to the university", "Monthly allowance of SEK 12,000", "One-time travel grant of SEK 15,000", "Membership of the SI Network for Global Professionals"],
     "application_url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
     "official_url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
@@ -892,7 +887,7 @@
     "deadline": null,
     "deadline_notes": "Two application windows for 2027: Window 1 runs from 18 January to 26 February 2027; Window 2 runs from 29 March to 21 May 2027.",
     "duration": "The duration of the graduate programme, or two years, whichever is less",
-    "eligibility": {"nationality": ["Nationals of World Bank member developing countries on the published eligibility list"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Applicants must hold a bachelor's degree earned at least three years before the application deadline; be employed in paid full-time development-related work when applying; have at least three years of paid development-related employment since the bachelor's degree, acquired within the past six years; not hold dual citizenship of a developed country; and be admitted unconditionally to one of the participating master's programmes, located outside their country of citizenship and residence. Scholars commit to returning home after graduating. Key development areas include economic policy management, tax policy, and infrastructure management."},
+    "eligibility": {"nationality": ["Nationals of World Bank member developing countries on the published eligibility list"], "language_requirements": {}, "age_limit": null, "other": "Applicants must hold a bachelor's degree earned at least three years before the application deadline; be employed in paid full-time development-related work when applying; have at least three years of paid development-related employment since the bachelor's degree, acquired within the past six years; not hold dual citizenship of a developed country; and be admitted unconditionally to one of the participating master's programmes, located outside their country of citizenship and residence. Scholars commit to returning home after graduating. Key development areas include economic policy management, tax policy, and infrastructure management."},
     "benefits": ["Tuition", "Monthly living stipend", "Round-trip economy airfare", "Health insurance", "US$600 travel allowance per trip"],
     "application_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
     "official_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
@@ -925,7 +920,7 @@
     "deadline": null,
     "deadline_notes": "Each scholarship sets its own window. The 2026 Marine Scholarship of China ran from 25 October to 20 December 2025. Other calls are published individually on Tongji's scholarship page.",
     "duration": "Programme-dependent",
-    "eligibility": {"nationality": ["Non-Chinese citizens"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Age limits apply to some schemes: the Shanghai Municipal Government Scholarship caps applicants at 25 for bachelor's, 35 for master's and 40 for doctoral study. Individual calls set their own rules, and some require a supervisor's acceptance letter."},
+    "eligibility": {"nationality": ["Non-Chinese citizens"], "language_requirements": {}, "age_limit": null, "other": "Age limits apply to some schemes: the Shanghai Municipal Government Scholarship caps applicants at 25 for bachelor's, 35 for master's and 40 for doctoral study. Individual calls set their own rules, and some require a supervisor's acceptance letter."},
     "benefits": ["Chinese Government Scholarship routes (Bilateral, Silk Road, High Level Postgraduate)", "Shanghai Municipal Government Scholarship", "Tongji International Student Excellence Scholarship", "Tongji & Bank of China Global Talent Scholarship"],
     "application_url": "https://study.tongji.edu.cn/en/Admission_Information/Scholarship/School_Scholarship.htm",
     "official_url": "https://study.tongji.edu.cn/en/Admission_Information/Scholarship/School_Scholarship.htm",
@@ -957,7 +952,7 @@
     "deadline": null,
     "deadline_notes": "The 2026 application period opened on 1 October 2025 and closed on 31 May 2026. Dates for the next intake were not published when this record was checked.",
     "duration": "Bachelor's 4 years; master's 2-3 years; doctoral 4 years",
-    "eligibility": {"nationality": ["Citizens of countries other than the People's Republic of China"], "gpa_minimum": null, "language_requirements": {"chinese": "HSK level 4 with 210 or above (valid two years)", "english": "TOEFL iBT 80 or above, or IELTS 6.0 or above"}, "age_limit": "Bachelor's applicants under 25; master's applicants under 30; doctoral applicants under 35", "other": "Applicants may not hold another scholarship at the same time. Materials must be submitted through the online application system, and a non-refundable application fee applies (CNY 600 for graduate applicants). The award is university-wide, so eligible fields follow HIT's own programme catalogue."},
+    "eligibility": {"nationality": ["Citizens of countries other than the People's Republic of China"], "language_requirements": {"chinese": "HSK level 4 with 210 or above (valid two years)", "english": "TOEFL iBT 80 or above, or IELTS 6.0 or above"}, "age_limit": "Bachelor's applicants under 25; master's applicants under 30; doctoral applicants under 35", "other": "Applicants may not hold another scholarship at the same time. Materials must be submitted through the online application system, and a non-refundable application fee applies (CNY 600 for graduate applicants). The award is university-wide, so eligible fields follow HIT's own programme catalogue."},
     "benefits": ["Tuition fee waiver of 100%, 50%, 30% or 20% depending on the award tier"],
     "official_url": "https://studyathit.hit.edu.cn/18367/list.htm",
     "description": "Harbin Institute of Technology scholarship for international students at bachelor's, master's and doctoral level. The award is a tuition-fee waiver only, granted in tiers, with no living stipend.",
@@ -988,7 +983,7 @@
     "deadline": null,
     "deadline_notes": "Applications are channelled through the New Zealand Embassy or High Commission in each eligible country, which promotes the course and nominates candidates. No public deadline is published on the scheme page.",
     "duration": "Courses run two to four weeks, in New Zealand or online",
-    "eligibility": {"nationality": ["Citizens of the eligible countries named by the scheme across the Pacific, ASEAN, Africa, and Latin America and the Caribbean; applicants must also not be citizens or permanent residents of a separate excluded list"], "gpa_minimum": null, "language_requirements": {}, "age_limit": null, "other": "Themes are Governance (public sector leadership, public health management, trade policy, good governance, diplomatic training) and Climate Change and Resilience (renewable energy project management, geothermal energy project management, food and agribusiness value chains). Applicants must have lived in their country of citizenship for at least two years, be at least 18, not be serving in the military, and have employer endorsement. Not all courses are open to all eligible countries."},
+    "eligibility": {"nationality": ["Citizens of the eligible countries named by the scheme across the Pacific, ASEAN, Africa, and Latin America and the Caribbean; applicants must also not be citizens or permanent residents of a separate excluded list"], "language_requirements": {}, "age_limit": null, "other": "Themes are Governance (public sector leadership, public health management, trade policy, good governance, diplomatic training) and Climate Change and Resilience (renewable energy project management, geothermal energy project management, food and agribusiness value chains). Applicants must have lived in their country of citizenship for at least two years, be at least 18, not be serving in the military, and have employer endorsement. Not all courses are open to all eligible countries."},
     "benefits": ["Full tuition fees", "Training-related costs", "Weekly living allowance", "Travel costs where applicable"],
     "application_url": "https://www.nzscholarships.govt.nz/thematic-short-term-training-scholarships/",
     "official_url": "https://www.nzscholarships.govt.nz/thematic-short-term-training-scholarships/",
@@ -1100,7 +1095,6 @@
       "nationality": [
         "Citizens of eligible Pacific countries and territories only: Federated States of Micronesia, Fiji, French Polynesia, Kiribati, Marshall Islands, Naoero, New Caledonia, Niue, Palau, Papua New Guinea, Samoa, Solomon Islands, Timor-Leste, Tokelau, Tonga, Tuvalu, Vanuatu, Wallis and Futuna"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": 18,
       "other": "Open to Pacific countries and territories only. Applicants must have lived in their country of citizenship for at least two years, be at least 18 at the start of the scholarship, not be serving in the military, and have at least one year of full-time (or two years of part-time) work experience related to their career or proposed training. Employer endorsement and English language evidence are required. Funded themes include Climate Change and Resilience, of which renewable energy is one; not all courses are open to all countries."
@@ -1176,7 +1170,6 @@
         "Open to students worldwide",
         "Some scholarships may be reserved for applicants from targeted regions, listed on the admission page as Region 1 Western Balkans, Region 3 Neighbourhood South, Region 5 Asia, Region 6 Central Asia, Region 7 Middle East, Region 8 Pacific, Region 9 Sub-Saharan Africa, Region 10 Latin America and Region 11 Caribbean; the page does not enumerate the countries in each region, so which countries fall in each region is not stated outright"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "english": "At least B2 of the Common European Framework of Reference, certified by one of an explicit list (IELTS B2, TOEFL iBT with no skill below 18, Cambridge First Certificate, Trinity ISE II, Pearson, Oxford Test of English, LanguageCert B2 Communicator and others), or by an official declaration from the awarding institution that the degree was taught in English. The certificate must still be valid at the application deadline, and results submitted after it are not accepted."
       },
@@ -1235,7 +1228,6 @@
       "nationality": [
         "Open to students worldwide; separate participation-cost rates apply to Programme Country and Partner Country students"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "The admission page was replaced by a notice dated 16 September 2026 stating that the selection and admission procedure is under review by the Joint Programme Board and will be republished. The accepted bachelor's fields therefore could not be verified from the source, and should be confirmed against the 2027 call before preparing an application."
@@ -1290,7 +1282,6 @@
         "Open to students worldwide",
         "Applicants from India must hold a four-year bachelor's degree including a bachelor's thesis to register at TUM or LMU"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "english": "IELTS Academic 6.5 overall; TOEFL iBT 80, or 88 at LMU and TUM; Cambridge CAE or CPE; or CEFR B2-C2 depending on the site"
       },
@@ -1353,7 +1344,6 @@
         "Graduates from developing and newly industrialised countries on the DAAD DAC list, which covers Sub-Saharan Africa, South and Central Asia, East Asia, South America, the Near and Middle East and parts of Europe",
         "Eligibility follows the OECD DAC List of ODA Recipients — the list DAAD draws on — which covers Least Developed Countries and other developing countries"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "english": "IELTS or TOEFL for courses taught in English; the institutional TOEFL is not accepted",
         "german": "B1 minimum at the time of application for courses taught in German, with a six-month preparatory language course included in the scholarship"
@@ -1417,7 +1407,6 @@
       "nationality": [
         "Citizens of any country outside the United Kingdom"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Open to applicants for a full-time or part-time PhD, an MLitt, or a one-year full-time postgraduate course, in any subject available at Cambridge. Undergraduate degrees, MASt courses, part-time degrees other than the PhD, and professional or non-standard degrees such as the MBA, EMBA, MFin and PGCE are not considered. Selection weighs outstanding intellectual ability, reasons for the choice of course, a commitment to improving the lives of others and leadership potential. Around 70 full-cost scholarships are offered each year, about two-thirds of them to PhD students. Applicants already part-way through a course cannot apply to fund the remainder of it."
@@ -1474,7 +1463,6 @@
       "nationality": [
         "International applicants; tuition is calculated at the statutory or institutional rate according to the applicant's registered nationality"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "english": "An English language certificate must be uploaded with the MSc application before the scholarship deadline"
       },
@@ -1531,7 +1519,6 @@
       "nationality": [
         "Open to fee-paying international students; the scholarship covers the tuition fee charged to fee-paying students"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Applicants must be fee-paying students who have applied to a KTH master's programme as their first priority and paid the application fee; programmes listed as second, third or fourth priority cannot be funded. Available for all master's programmes with two years spent at KTH, the joint master's programmes in Molecular Techniques in Life Science and in Biostatistics and Data Science, and the one-year master's in Architectural Lighting Design. Joint Erasmus+ and EIT programmes are not eligible, nor is Computer Simulations for Science and Engineering; applicants to those may instead apply for the KTH Joint Programme Scholarship. Selection weighs grades, the ranking of the degree-awarding university, research experience or publications, relevant work experience, and a stated contribution to sustainable development. In 2026, 65 of 718 admitted applicants (9%) were nominated."
@@ -1586,7 +1573,6 @@
       "nationality": [
         "Open to applicants from 183 countries; applications are submitted to the Swiss diplomatic representation in the applicant's country"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": 35,
       "other": "Intended for early career researchers who have already completed a master's degree. The application must be supported by an academic supervisor in Switzerland willing to direct the proposed research. Selection is assessed on the candidate profile, the quality of the research project, and the potential for future research cooperation. Applying is free of charge; the issuing body warns against phishing offers that use the programme's name to request payment."
@@ -1642,7 +1628,6 @@
       "nationality": [
         "Open to students of foreign nationality; applicants must be enrolling in a French higher education institution for the first time, excluding exchange programmes and Erasmus Mundus joint masters without a French degree"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": 30,
       "other": "Applicants must be under 30 years of age during the year of application and admitted to an eligible master's programme at Université Paris-Saclay before the programme coordinator's deadline; late applications are not accepted. All academic fields are eligible, and all master's programmes except vocational apprenticeships. The scholarship cannot be combined with the France Excellence Eiffel or France Excellence Europa scholarships, nor with an Erasmus Mundus scholarship, and applicants receiving other funding above EUR 600 per month are ineligible. Payment is made only on arrival and after registration; no advance payment is possible."
@@ -1698,7 +1683,6 @@
       "nationality": [
         "Open to applicants of any nationality; scholarships are awarded on a competitive basis"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Selection is scored on two reference letters (15 points) and a motivation letter of up to two pages (10 points), among other criteria. The programme is run by the architecture and civil engineering faculties of the three universities, and covers advanced mechanics for innovative materials and structures, materials and structures under extreme conditions, and related areas. Exact bachelor's subject requirements were not stated on the pages checked."
@@ -1753,7 +1737,6 @@
       "nationality": [
         "Open to applicants of any nationality; separate scholarship quotas apply to Programme Country and Partner Country applicants."
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Requires at least 240 ECTS of prior study in civil engineering, industrial or systems engineering, materials engineering, environmental engineering or a related field. A mobility track including Padova requires 300 ECTS with specified subject credits, including 6 ECTS each in hydraulics, hydraulic and marine constructions, structural mechanics and structural engineering, 4 ECTS in geotechnics, and further credits in civil engineering, mathematics, physics or chemistry. English: TOEFL 525 paper-based or 72 internet-based, or IELTS 6.5. A EUR 250 deposit confirms acceptance and is refunded on enrolment. Five per cent of grants are reserved for women and five per cent for students with special educational needs. Between five and seven applicants from any one country are called to interview."
@@ -1812,7 +1795,6 @@
       "nationality": [
         "Open to applicants of any nationality, with separate scholarship quotas for Programme Country and Partner Country applicants. The programme publishes its own Partner Country and NDICI lists."
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Requires a degree in civil engineering, mechanical or industrial engineering, materials engineering, aeronautical engineering, polymers engineering or a related field. A bachelor's with 240 ECTS is accepted, or 300 ECTS for mobility tracks including Naples. English: TOEFL 525 paper-based or 72 internet-based, or IELTS 6.5, with the certificate less than three years old; applicants without a certificate may still apply but score lower and will be interviewed to verify their English. Five per cent of grants are reserved for women and five per cent for students with special educational needs. A deposit confirms acceptance, with a minimum charge of EUR 250."
@@ -1870,7 +1852,6 @@
       "nationality": [
         "Open to applicants of any nationality, with separate scholarship quotas for Programme Country and Partner Country applicants"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Requires a first degree equivalent to at least 180 ECTS in civil or environmental engineering, geosciences, environmental sciences, limnology, oceanography, geography, geology or natural resources, with academic knowledge of mathematics and water-related subjects. Minimum GPA of B or B+ on the US system, or a 2nd upper classification on the UK system. An internationally recognised English language test is required. Applications may be submitted before the degree is completed if at least 120 ECTS have been passed, provided the degree is finished by 15 August. Eight further scholarships are reserved for NDICI countries and four for IPA countries, the latter with a deadline of 7 March 2027."
@@ -1931,7 +1912,6 @@
       "nationality": [
         "Open to applicants of any nationality, with separate scholarship lists for Programme Country and Partner Country applicants"
       ],
-      "gpa_minimum": "CGPA of at least B/B+ on the US system, or a 2nd upper classification on the UK system",
       "language_requirements": {},
       "age_limit": null,
       "other": "Requires a first degree equivalent to at least 180 ECTS. A bachelor degree in geologic, hydraulic, civil, environmental or agricultural engineering, geosciences, environmental sciences, climate sciences, geography, geology or a similar subject is accepted — civil engineering is named explicitly. Sufficient academic knowledge of mathematics is required. Applications may be submitted before the degree is finished if at least 120 ECTS are complete, provided the degree is awarded by 15 August of the year the programme starts. Students who have previously held an EMJM scholarship are not eligible."
@@ -1993,7 +1973,6 @@
       "nationality": [
         "Open to applicants worldwide; the Erasmus Mundus scholarship is awarded without a nationality quota"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "TOEFL": "87 (internet-based)",
         "IELTS": "6.5"
@@ -2055,7 +2034,6 @@
       "nationality": [
         "Candidates may be of any nationality"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Candidates must not already hold a doctoral degree at the date of recruitment, and must be enrolled in a doctoral programme during the project. A mobility rule applies: in general the candidate must not have lived or worked in the country of the recruiting organisation for more than 12 months in the 36 months immediately before recruitment. Industrial Doctorates additionally require at least 50% of the researcher's time to be spent outside academia. Requirements specific to each post — degree subject, grades, language — are set by the recruiting project, not centrally."
@@ -2115,7 +2093,6 @@
       "nationality": [
         "No restriction by nationality. The programme states that it encourages citizens and residents of all countries to apply and sets no quotas by discipline, programme or world region, and it does not require an institutional endorsement."
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Two baseline requirements. First, the applicant must apply to, be accepted by and enrol in a full-time Stanford graduate degree programme starting the same year as the fellowship, which means a second, separate application. Second, the first bachelor's degree must have been earned in January 2020 or later for the 2027 cohort, a window extended by two years for applicants who served in the military; applicants completing a first degree by September 2027 are also eligible. Stanford programmes excluded from the fellowship are the Honors Cooperative Program, the Master of Liberal Arts, the JSD and MLS law degrees, coterminal degrees, and a current PhD student adding an MA or MS in the same discipline."
@@ -2176,7 +2153,6 @@
       "nationality": [
         "Applicants must be citizens of a country on the programme eligibility list, which spans 148 countries and regions; applications are made through the applicant's Binational Fulbright Commission or the Public Affairs Section of the U.S. Embassy"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": null,
       "other": "Requires a bachelor's degree or equivalent, a minimum of five years of full-time professional experience, demonstrated leadership and a record of public service, demonstrated English ability, and limited prior experience in the United States. It awards no degree: fellows design an individual programme of academic study and professional affiliation instead of enrolling in one. Fields are grouped into four impact areas, of which Sustainable Lands covers Agricultural and Rural Development, Natural Resources, Sustainability and Environmental Policy, and Urban and Regional Planning — policy and planning subjects adjacent to civil and environmental engineering rather than engineering degrees themselves."
@@ -2238,7 +2214,6 @@
         "Nationals of developing countries in the South — eligibility follows TWAS's developing-countries list, which names 138 developing countries in the South",
         "Applicants must NOT hold Chinese citizenship"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "chinese": "Not required, but proof of knowledge of Chinese is accepted",
         "english": "Proof of proficiency in English or Chinese is required; the call names no specific test or score"
@@ -2303,7 +2278,6 @@
         "Canadian citizens, permanent residents of Canada, and protected persons under subsection 95(2) of the Immigration and Refugee Protection Act",
         "International applicants are eligible, but up to 15% of awards only are reserved for them — and an international applicant must already be registered in a doctoral program at an eligible Canadian institution by the application deadline"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "english": "The CGRS D program states no language requirement of its own; the language requirements of the Canadian institution where the applicant is registered apply"
       },
@@ -2376,7 +2350,6 @@
         "Applicants must hold the nationality of a country that has diplomatic relations with Japan; an applicant with Japanese nationality at the time of application is not eligible",
         "Dual nationals who hold Japanese nationality may apply as long as they choose the other nationality and relinquish Japanese nationality by the date of arrival in Japan"
       ],
-      "gpa_minimum": "The Embassy of Japan in Nepal requires 70% marks (CGPA 3.1) for Natural Sciences and 60% marks (CGPA 2.5) for Humanities and Social Sciences, averaged across the +2 and above degree. This is a Nepal-specific bar set by the mission, not a MEXT-wide rule.",
       "language_requirements": {
         "japanese": "No prior knowledge of Japanese is required — but applicants must be willing to learn Japanese, and the first six months of the scholarship are devoted to preparatory Japanese-language education where it is needed",
         "english": "MEXT sets no test score requirement; a certificate of language proficiency is submitted only if the applicant has one. The Embassy of Japan in Nepal lists it as an optional document"
@@ -2452,7 +2425,6 @@
         "Applicants and their parents (or legal guardians) must hold citizenship of a country other than Korea; dual nationals holding Korean citizenship are not eligible to apply",
         "Applicants or parents who previously held Korean citizenship must submit documentation issued by the Korean government proving renunciation"
       ],
-      "gpa_minimum": "A cumulative GPA of at least 2.64/4.0, 2.80/4.3, 2.91/4.5 or 3.23/5.0 — or a score percentile of 80% or above on a 100-point scale, or a rank in the top 20% of the class",
       "language_requirements": {
         "korean": "No prior Korean is required — the scholarship funds a year of Korean language training. TOPIK level 3 or above exempts applicants who have completed the IRTS Korean language programme, and TOPIK level 5 or 6 exempts the language year entirely, in which case a Korean Proficiency Grant is paid instead",
         "english": "The guidelines state no English test requirement; only Korean language ability (TOPIK) is addressed. Applicants must be able to study in the language of instruction of the programme they choose"
@@ -2525,7 +2497,6 @@
         "Nepali nationals — this scheme is offered for Nepal only",
         "Applicants must not hold Indian citizenship"
       ],
-      "gpa_minimum": null,
       "language_requirements": {
         "english": "A 500-word essay in English on one of the topics listed on the A2A portal is mandatory, and an English Proficiency undertaking signed by the Principal or Head of the last institution attended must be submitted with the application. TOEFL or IELTS scores may also be submitted if available. Documents not issued in English must be accompanied by an English translation, and applications without them are summarily rejected."
       },
@@ -2598,7 +2569,6 @@
       "nationality": [
         "Open to applicants of any nationality — KAUST reports more than 120 nationalities on campus and publishes no country quota or country-specific allocation"
       ],
-      "gpa_minimum": "3.0 on a 4-point scale (or equivalent) is the minimum permitted GPA. KAUST adds context for applicants: typically 90% of admitted applicants have a GPA above 3.3, and 75% have a GPA above 3.5 on a 4-point scale (or equivalent).",
       "language_requirements": {
         "english": "Evidence of English proficiency is required. KAUST accepts IELTS Academic at 7.0 overall with at least 6.5 in every section (IELTS Online is accepted), PTE Academic at 71 overall with at least 67 in every section, or Cambridge C1 Advanced / C2 Proficiency at 185 overall with at least 176 in every section. The TOEFL row is the one to read carefully: KAUST prints it as 'TOEFL iBT (Internet-based Test) 5 overall, with at least 4.5 in all individual sections', and repeats the same scale in its conditional-admission table as 'TOEFL score of 4.5 overall, with at least 4 in all individual sections'. A TOEFL iBT score cannot be 5 or 4.5 — the test is reported out of 120 — so the figure as published is unusable and no TOEFL target is recorded here. The other three tests are printed in their own native scales, which makes the TOEFL row look like a normalised 0-6 scale left in the table by mistake. If you intend to apply on TOEFL, take the target from KAUST Admissions directly rather than from the page. KAUST does not accept medium-of-instruction certificates, the Duolingo English Test (except for visiting student applicants), TOEFL MyBest superscores, or IELTS One Skill Retake results. Scores are valid for two years from the test date. An exemption applies only to degrees completed by in-person study in the United States, Canada, the United Kingdom, Ireland, Australia or New Zealand — degrees by distance learning, or at satellite campuses, joint programmes or branch institutions outside those countries, do not qualify. You may submit an application without a score, but if admitted you must meet the minimum before enrolling, and KAUST says a valid score at application strengthens the profile. Saudi nationals and PhD applicants with lower scores (IELTS 6.5, PTE 64 or Cambridge 176) may still be admitted on condition of taking the Academic English Language Communication Course in their first semester."
       },
@@ -2672,7 +2642,6 @@
         "The governing rule, in the MRE's words, is that countries holding an educational, cultural or scientific and technological cooperation agreement with Brazil may participate. The MRE's current page lists 76 countries for the undergraduate PEC-G programme — the same four regions, with Cambodia, Jordan and Mongolia added to Asia — which is a second, independent list to check your own nationality against.",
         "Applicants must not hold Brazilian nationality, dual Brazilian nationality, or an entitlement to Brazilian nationality at the time of application, and must not hold permanent residence authorisation for Brazil."
       ],
-      "gpa_minimum": "No minimum GPA is stated in the Edital. Academic admission requirements are set by the individual postgraduate programme the candidate applies to, and the Edital states that CAPES's requirements and the programme's requirements are cumulative.",
       "language_requirements": {
         "english": "No fixed English test score is required, and neither is a Portuguese one. The candidate declares their linguistic proficiency in the application form, and the receiving postgraduate programme examines that declaration against the language option it has communicated and the places it has available — so the language requirement is set programme by programme rather than centrally by CAPES. Supporting documents may be written in Portuguese, Spanish or English. One document is an exception: the Lattes curriculum must be in Portuguese."
       },
@@ -2821,7 +2790,6 @@
       "nationality": [
         "Open to nationals of African countries and the African Diaspora"
       ],
-      "gpa_minimum": null,
       "language_requirements": {},
       "age_limit": "Master: maximum 25 years for male and 28 years for female applicants; PhD: maximum 28 years for male and 30 years for female applicants",
       "other": "Applicants must hold at least a second-class upper division bachelor degree (Master) or a master degree (PhD) from a recognised university. Civil servants and employees of private or public companies are not admitted, as well as students already receiving a scholarship. Awardees are expected to work in Africa after graduation."

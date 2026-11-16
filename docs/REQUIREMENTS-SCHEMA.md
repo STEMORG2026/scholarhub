@@ -382,11 +382,13 @@ described the old `text` rule for two releases after both had changed.
     future. One 12 months old or older raises a warning.
 16. `text` is required on every requirement except `unstated` (§3.7).
 
-**One warning, not an error**
+**Rule 17 is retired (v0.53.0)**
 
-17. A comparable GPA figure in this file while the catalog record still has
-    `eligibility.gpa_minimum = null` means the two files disagree about a number a reader can
-    see. It is a warning rather than an error because the catalog is migrated separately.
+17. ~~A comparable GPA figure in this file while the catalog record still has
+    `eligibility.gpa_minimum = null` means the two files disagree.~~ The scalar was **dropped from
+the catalog in v0.53.0** — every value it carried already had a verbatim home here — so there is
+nothing left to diverge from. `scripts/validate-catalog.mjs` now **errors** if `gpa_minimum` or
+`gpa_scale` reappears on a record: one fact, one source.
 
 Rule 14 is the one worth stating plainly: **a requirement is the thing that goes stale
 fastest.** Providers change a threshold without changing the page, and there is no diff to

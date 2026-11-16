@@ -237,6 +237,16 @@ for (const entry of scholarships) {
   if (entry.eligibility && typeof entry.eligibility !== 'object') {
     error(id, 'eligibility must be an object');
   }
+  // The GPA bar has exactly one home: `data/requirements.json`. The catalog used
+  // to carry an `eligibility.gpa_minimum` scalar alongside it, which meant two
+  // sources for one fact and a divergence warning for every sourced record. It
+  // was dropped in v0.53.0, and this guard is what stops it growing back.
+  if (entry.eligibility && Object.hasOwn(entry.eligibility, 'gpa_minimum')) {
+    error(id, 'eligibility.gpa_minimum was removed in v0.53.0; record the bar in data/requirements.json instead');
+  }
+  if (entry.eligibility && Object.hasOwn(entry.eligibility, 'gpa_scale')) {
+    error(id, 'eligibility.gpa_scale was removed in v0.53.0; a rule carries its own scale in data/requirements.json');
+  }
 
   if (!entry.deadline && !entry.deadline_notes) warn(id, 'No deadline or deadline_notes set');
   if (entry.amount && entry.amount.toLowerCase().includes('unknown')) {

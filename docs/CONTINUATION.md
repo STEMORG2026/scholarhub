@@ -144,22 +144,18 @@ Nothing here is in flight. These are the open questions, in the order they matte
    example, and it is deliberately recorded as `prose`. Build it when a second such case appears,
    not before.
 
-3. **The catalog's `eligibility.gpa_minimum` scalar is legacy — and dropping it is the next action,
-   now that the pass is declared finished.** The app prefers `data/requirements.json` and falls back
-   to the scalar only for unsourced records. **Five** validation warnings mark where the two disagree
-   — tu-delft, ms2, daad-epos, fulbright and, as of v0.46.0, eth. All five are the same shape: a
-   **figure** rule (`numeric`, `branches` or `rank`) against a `null` scalar, because a bare number
-   in that scalar would be scale-ambiguous — no record carries `gpa_scale`. Records whose finding is
-   *prose* write the scalar and do not warn. **The right move is to drop the scalar, not reconcile
-   it.**
+3. **The catalog's `eligibility.gpa_minimum` scalar is dropped — done in v0.53.0.** The five
+   divergence warnings are gone with it, and `npm test` now reports **0 errors / 0 warnings**.
 
-   **Scope, so this is not mistaken for a delete of one field:** the scalar is *read* by `compareGpa`
-   in `src/compare.js` (the fallback path), *warned about* by `scripts/validate-requirements.mjs`, and
-   used as fixture data in `src/ingest.test.js`; it is documented in `docs/DATA-SCHEMA.md` and
-   `docs/scholarship.template.json`. And **5 of the 50 records carry a *prose* scalar, not a number**
-   (`groundwater-emjm`, `mext-research-students`, `gks-graduate`, `kaust-fellowship`, `pec-pg-brazil`),
-   so "drop the field" and "drop the number" are not the same edit. Worth its own release, not a
-   footnote to this one.
+   What the change covered: the field itself (all 50 records), the fallback read in
+   `src/compare.js` (`gpaRequirement()` is deleted — a record with no sourced requirement is
+   `not-recorded`, never a number from a second source), the divergence warning in
+   `scripts/validate-requirements.mjs` (replaced by a hard error in `validate-catalog.mjs` if the
+   field ever comes back), the fixtures in `src/compare.test.js` and `src/ingest.test.js`, the
+   template and `DATA-SCHEMA.md`. The five *prose* values
+   (`groundwater-emjm`, `mext-research-students`, `gks-graduate`, `kaust-fellowship`,
+   `pec-pg-brazil`) were verified **byte-identical** in `data/requirements.json` before deletion, so
+   nothing was lost — they had been transcribed from these strings in the first place.
 
 4. **The Phase 3 open items are all closed.** The `unresolvable` sentence variants landed in
    v0.38.0; `delegated` and `not-published` in v0.37.0. Nothing is waiting on a reader any more.

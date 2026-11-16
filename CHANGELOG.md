@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.53.0] - 2026-11-16
+
+### Changed — one source for the grade bar: the catalog scalar is gone
+
+The last item in `docs/CONTINUATION.md` was the legacy `eligibility.gpa_minimum` scalar, and the note
+there said the right move was **to drop it rather than reconcile it**. This does that.
+
+`data/requirements.json` has been the source since v0.37.0; the scalar was kept as a fallback for
+unsourced records, and five validation warnings marked records where the two disagreed. Now:
+
+- **The field is removed from all 50 records** — 32 on their own line, 18 inline. The rewrite was
+  proved cosmetic-plus-one-key by `deepStrictEqual` against `git show HEAD:data/scholarships.json`
+  with the key deleted: 50 records in, 50 records out, no other semantic change.
+- **`gpaRequirement()` is deleted.** `compareGpa` no longer falls back: a record with no sourced
+  requirement is `not-recorded`, and a record the file does not cover cannot borrow a number from a
+  second, unreviewed source. The `prose` branch stays — it is reachable through the public
+  `requirement` argument — but no data reaches it any more, and its comment now says so.
+- **The five prose values were verified before deletion.** `groundwater-emjm`,
+  `mext-research-students`, `gks-graduate`, `kaust-fellowship` and `pec-pg-brazil` carry the same
+  sentences in `data/requirements.json`, byte-for-byte, because that is where they were transcribed
+  from. Nothing was lost.
+- **The divergence warning is replaced by a hard error.** `scripts/validate-requirements.mjs` no
+  longer warns that the two files disagree — `scripts/validate-catalog.mjs` now **fails** if
+  `gpa_minimum` or `gpa_scale` reappears on a record. A retired field that can silently return is
+  not retired.
+
+`npm test` goes from **0 errors / 5 warnings** to **0 errors / 0 warnings**. The tests that pinned the
+old fallback were rewritten as the opposite assertion: a record carrying the legacy scalar is now a
+**negative control** — it must come back `not-recorded`, so a reintroduced fallback fails the suite
+instead of quietly producing a verdict.
+
 ## [0.52.1] - 2026-10-09
 
 ### Changed — the merge boundary is written down, and the trap in enforcing it

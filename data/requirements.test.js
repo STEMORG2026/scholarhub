@@ -22,9 +22,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '..', 'scripts', 'validate-requirements.mjs');
 
 // A one-record catalog, so a fixture can be built without touching the real one.
-// The root is an array, as data/scholarships.json is. `eligibility.gpa_minimum`
-// is null so the catalog-divergence warning has something to fire against.
-const CATALOG = [{ id: 'probe', name: 'Probe', eligibility: { gpa_minimum: null } }];
+// The root is an array, as data/scholarships.json is. It carries no grade field:
+// since v0.53.0 that lives only in the requirements file.
+const CATALOG = [{ id: 'probe', name: 'Probe', eligibility: { nationality: [] } }];
 
 /**
  * Run the validator against a requirements fixture. Returns {status, output}.
@@ -180,29 +180,23 @@ test('a ninth requirement kind is rejected', () => {
   assert.match(output, /kind must be one of/);
 });
 
-// --- the divergence warning stays sharp -------------------------------------
+// --- the retired divergence warning (v0.53.0) -------------------------------
 
-test('a comparable figure with a null catalog gpa_minimum warns', () => {
-  const { output } = run(withRule({ kind: 'numeric', minimum: 3.0, scale: 4.0 }));
-  assert.match(output, /the two disagree/);
+test('a comparable figure raises no warning: there is nothing left to diverge from', () => {
+  // Until v0.53.0 this same fixture warned that the catalog still had
+  // `eligibility.gpa_minimum = null`. The scalar is gone, so a sourced figure is
+  // now the whole story — and a warning here would mean the old comparison is
+  // still running against a field that no longer exists.
+  const { status, output } = run(withRule({ kind: 'numeric', minimum: 3.0, scale: 4.0 }));
+  assert.equal(status, 0, output);
+  assert.match(output, /0 warning\(s\)/);
+  assert.doesNotMatch(output, /the two disagree/);
 });
 
-test('a prose finding with a null catalog gpa_minimum does not warn', () => {
-  // The sourcing pass produces dozens of these; warning on all of them would
-  // bury the few a reader can act on.
-  //
-  // The status is asserted as well as the silence. Without it this test passed
-  // against a fixture the validator REJECTED — a non-zero exit still emits no
-  // divergence warning, so the assertion held for entirely the wrong reason.
+test('a prose finding raises no warning either', () => {
   const { status, output } = run(withRule({ kind: 'prose' }));
   assert.equal(status, 0, output);
-  assert.doesNotMatch(output, /the two disagree/);
-});
-
-test('unstated does not warn either', () => {
-  const { status, output } = run({ probe: { requirements: [{ kind: 'gpa', of: { kind: 'unstated' }, source: 'https://example.org/rule', last_verified: '2026-10-08' }] } });
-  assert.equal(status, 0, output);
-  assert.doesNotMatch(output, /the two disagree/);
+  assert.match(output, /0 warning\(s\)/);
 });
 
 // --- the rules that came before still hold ----------------------------------
