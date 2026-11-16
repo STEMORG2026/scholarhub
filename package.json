@@ -13,6 +13,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "npm run lint && npm run test:cov && node scripts/validate-catalog.mjs && node scripts/validate-requirements.mjs && node scripts/render-smoke.mjs",
     "test:cov": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='scripts/**' --test-coverage-include='data/**' --test-coverage-lines=92 --test-coverage-branches=82 --test-coverage-functions=92",
+    "test:browser": "npm run build && node --test tests/e2e/browser/eligibility.browser.mjs",
     "test:render": "node scripts/render-smoke.mjs",
     "validate": "node scripts/validate-catalog.mjs && node scripts/validate-requirements.mjs"
   },
@@ -28,6 +29,7 @@
     "eslint": "^10.12.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
-    "globals": "^17.13.0"
+    "globals": "^17.13.0",
+    "playwright": "^1.65.1"
   }
 }

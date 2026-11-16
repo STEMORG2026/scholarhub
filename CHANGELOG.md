@@ -31,6 +31,68 @@ old fallback were rewritten as the opposite assertion: a record carrying the leg
 **negative control** — it must come back `not-recorded`, so a reintroduced fallback fails the suite
 instead of quietly producing a verdict.
 
+### Added — an end-to-end suite for the eligibility comparison (`tests/e2e/`)
+
+Every existing test stopped at a boundary. `compare.test.js` feeds hand-built rules, `validate-*.mjs`
+read fixtures in a temp directory, and the render smoke test throws its HTML away. **Nothing asserted
+that a reader's real input produces a real verdict for a real record**, so a break in the seam between
+those pieces — a mapper that stopped mapping, a catalog id the requirements file keys differently, a
+rule kind the engine does not recognise — could pass every gate.
+
+`tests/e2e/eligibility.e2e.test.mjs` runs the journey over the files that ship:
+**transcript text → `extractGpa` → a confirmed value → `indexRequirements` → `compareAllGpa` →
+`summarise`**, and asserts named records rather than counts alone:
+
+| Journey | What it pins |
+|---|---|
+| A confirmed `3.62 / 4.0` | Exactly three records meet — `gks-graduate`, `kaust-fellowship`, `mext-research-students` — and 47 unknowns each carry a declared reason and a non-empty sentence. |
+| The four "no number" facts | `tu-delft` `unresolvable` (asks for the class position), `chevening` `delegated` (names the UK university), `gates-cambridge` `not-published`, `pec-pg-brazil` `no-requirement`, `kth` `criterion-only`, and CSC `not-recorded` — with the last two proven **not to share a sentence**. |
+| A class position | `"8 of 120"` parses to top **6.67%**, not 8%; the top-10% bars turn to `meets`; and at **33.33%** `daad-epos` (upper third, 33) **fails** while `ms2-emjm` (best 35%) **meets** — the backwards comparison, measured on real thresholds instead of fixtures. |
+| The summary strip | The reason histogram is a partition of the unknowns, and meets + fails + unknown equals the catalog size. |
+
+It is **not a browser test**: it runs under `node --test` with no DOM, so it stays inside the offline
+gate. The component above these modules only arranges state; the decisions live in the plain `.js`
+modules, which is what the standing "put anything worth testing in a plain `.js` module" rule is for.
+The browser-sized complement in the next section drives the rendered app; this suite keeps the engine
+covered without needing one.
+
+**The suite was proved to fail.** Inverting the rank comparison (`classRank <= req.value` → `>=`) leaves
+the other three tests green and fails exactly the class-position journey; the file was restored
+byte-identically and the run returned to 4/4. **4 tests, 298 → 302**; coverage 95.68 / 87.67 / 95.45
+against floors 92 / 82 / 92.
+
+### Added — the same journey, clicked through in a real headless browser
+
+The module-level suite above cannot see the failures that live between the modules and the reader: a
+panel that never mounts, a confirm button bound to the wrong proposal, a comparison computed and
+never handed to the dialog, a lazy chunk that 404s from `dist/`. The render smoke test cannot see them
+either — `renderToStaticMarkup` is synchronous, so the `import()` of `requirements.json` never resolves
+and the panel renders its fallback while looking healthy.
+
+`tests/e2e/browser/eligibility.browser.mjs` drives the **built** app with Playwright's Chromium and
+asserts what a reader sees. `npm run test:browser` builds first, then runs it: **6 tests, ~3 seconds.**
+
+| Click | Assertion |
+|---|---|
+| Load `dist/` | 50 cards, the page title, no `vite-error-overlay` — the lazy chunks resolve from the build, not a dev server |
+| Profile → type `8 of 120` → attach a transcript → **This is right** | The panel reports what it read, offers one proposal for `3.62 / 4`, and the confirmed chip shows the value and the file it came from |
+| Read the strip | `7 met · 0 not met · 43 not checkable`, and the lede separates **25** criterion-only, **2** no-threshold, **12** delegated, **1** unsourced |
+| Open the TU Delft record | `Your class position`, `Requirement met`, *"Your recorded position, top 6.67%, is within the top 10% this programme asks for."*, and the provider's own wording |
+| Open KTH | `Not checkable` and the criterion-only sentence, with **no** verdict label anywhere in the dialog |
+| Reload | The confirmed GPA and the typed position are both still there, because the write reached this device |
+
+**It was proved to fail on a defect the other suite cannot see.** Removing the panel's
+`onComparison(comparison)` call leaves the module-level suite green (4/4 — the engine is fine) and
+fails two browser tests: the record never receives its verdict. Restored byte-identically; 6/6 again.
+
+**One new devDependency: `playwright`** (the library, not the `@playwright/test` runner), because a
+headless-browser test needs a browser driver and there is none in this toolchain. Chromium is installed
+once with `npx playwright install chromium`; it is **not** vendored and not part of the app bundle.
+The file is named `*.browser.mjs` rather than `*.test.mjs` on purpose — default `node --test`
+discovery would otherwise pull it into `npm test`, which must stay offline, browser-free and fast.
+**CI does not run it yet**; wiring it means a job with `npx playwright install --with-deps chromium`,
+a decision about pipeline time that belongs to the owner.
+
 ## [0.52.1] - 2026-10-09
 
 ### Changed — the merge boundary is written down, and the trap in enforcing it

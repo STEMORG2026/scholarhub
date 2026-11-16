@@ -117,6 +117,10 @@ npm test            # the canonical gate: unit tests, catalog + requirements val
 npm run check:links # also fetches every official link (needs the network)
 npm run build
 npm run preview
+
+# optional: click through the eligibility flow in a real headless browser,
+# against the built app (needs `npx playwright install chromium` once)
+npm run test:browser
 ```
 
 The generated `dist/` directory can be deployed to Vercel, Netlify, or GitHub Pages as a static site. Configure the host's base path when deploying under a subpath.
