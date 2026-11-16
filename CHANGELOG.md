@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.55.0] - 2026-11-16
+
+### Changed — the `browser` check is required, so the eligibility flow can block a merge
+
+v0.54.0 made the browser suite run on every pull request; nothing made it matter. A red browser run
+was a signal in the checks list, and a maintainer could merge past it — the same gap `verify` had
+before v0.30.0, when `required_status_checks` was `null` and CI could be red while `main` moved.
+
+**`browser` is now the fifth required context** on `main`, in the ruleset `main-protection`
+(`24695557`), alongside `verify`, `Branching Strategy`, `Conventional Commits` and `Every action is
+pinned to a commit SHA`. The change touched the three places this repository already prescribes, and
+in its prescribed order:
+
+1. `scripts/check-branch-protection.mjs` — expectation updated first, so the verifier could fail on
+the real difference rather than on nothing. It did, naming the missing context:
+`required status checks are [verify, Branching Strategy, Conventional Commits, Every action is
+pinned to a commit SHA], expected to include "browser"`.
+2. The **live ruleset**, changed second, after the pre-change snapshot was saved
+(`rulesets/24695557`, 1,346 bytes) so the edit is reversible.
+3. `.github/BRANCH-PROTECTION.md` — four checks become five.
+
+**The edit was surgical, and that was checked rather than assumed.** The ruleset was read back after
+the write and compared field by field against the snapshot: `enforcement`, `bypass_actors` (still
+empty), `conditions`, and the `deletion`, `non_fast_forward` and `pull_request` rules are byte-identical,
+including `require_extra_approval_for_unattributed_changes`, which a naive PUT could have dropped
+silently. Only `required_status_checks.required_status_checks` changed, from four contexts to five.
+`npm run check:protection` then exited 0.
+
+**One trap is new, and it is written down where the next person will hit it.** Every earlier required
+check was produced by a workflow already on `main`. `browser` is produced by `browser.yml`, so a pull
+request whose head predates that file produces **no** `browser` check at all and waits forever — the
+"required check that never reports" deadlock this document has warned about since v0.48.0, arriving
+through a branch instead of a missing workflow. A rebase fixes it. It is recorded in
+`BRANCH-PROTECTION.md` and `AGENTS.md`.
+
+**Not re-proved by the direct-push probe.** The documented proof is a dangling commit pushed at
+`main`, expecting `Required status check "…" is expected`. Nothing was pushed from this machine this
+session, so that probe was not run; the evidence here is the verifier reading the live ruleset, which
+is the source of truth this repository settled on precisely because the push-based proof lived only in
+scrollback. The gate's behavior is unchanged except for the extra context — but that is reasoned from
+the ruleset, not observed at the remote.
+
 ## [0.54.0] - 2026-11-16
 
 ### Added — the browser suite runs on every pull request, in its own workflow

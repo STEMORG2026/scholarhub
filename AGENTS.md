@@ -204,7 +204,7 @@ Four layers, and only the last two are authoritative:
 | Workflow | Job(s) | Gates a merge? |
 |---|---|---|
 | `ci.yml` | `verify` | **Yes** — the merge gate |
-| `browser.yml` | `browser` | No — runs `npm run test:browser` against the built app in headless Chromium |
+| `browser.yml` | `browser` | **Yes** — required as of v0.55.0 |
 | `conventions.yml` | `Branching Strategy`, `Conventional Commits`, `Branch protection still matches its documentation` | **Two of the three** — the first two are required; the protection job reports |
 | `action-pins.yml` | `Every action is pinned to a commit SHA` | **Yes** — required |
 | `codeql.yml` | `Analyze (javascript-typescript)`, `Analyze (actions)` | No — reports to the Security tab |
@@ -216,7 +216,9 @@ Four layers, and only the last two are authoritative:
 
 `conventions.yml` and `action-pins.yml` are deliberately separate from `ci.yml` so that the required checks have one clear owner. `ci.yml` runs the canonical local command and must stay reproducible on a developer's machine; the policy checks are not that.
 
-`browser.yml` is separate for the same reason, with a different asymmetry: its suite needs a ~200 MB Chromium download before it can run, which `npm test` does not and should not require. Keeping it out of `ci.yml` leaves the merge gate's duration unchanged — the jobs are independent, so its cost is paid in parallel. It is **not** a required check yet, and promoting it means the same three-file edit the policy checks needed: the ruleset, `scripts/check-branch-protection.mjs`, and `.github/BRANCH-PROTECTION.md` in one change.
+`browser.yml` is separate for the same reason, with a different asymmetry: its suite needs a ~200 MB Chromium download before it can run, which `npm test` does not and should not require. Keeping it out of `ci.yml` leaves the merge gate's duration unchanged — the jobs are independent, so its cost is paid in parallel.
+
+It became a **required** check in v0.55.0, through the same three-file edit the policy checks needed: the ruleset, `scripts/check-branch-protection.mjs`, and `.github/BRANCH-PROTECTION.md` in one change, in that order of proof — the verifier failed first, naming `browser`, and the live ruleset was changed second. It is the first required check produced by a workflow a branch has to *contain*, so a branch cut before `browser.yml` landed reports nothing and waits; a rebase fixes it. That trap is written down in `BRANCH-PROTECTION.md` because it is the one way a required check can deadlock without anything being broken.
 
 **`check:protection` is a job here rather than a required check, on purpose.** It reads the live ruleset over the network; making it required would mean a GitHub API outage blocks every merge. It is still run on every pull request, so a drift from `.github/BRANCH-PROTECTION.md` is visible immediately.
 

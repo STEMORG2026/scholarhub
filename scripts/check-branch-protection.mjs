@@ -27,15 +27,23 @@ const EXPECTED = {
   bypassActors: 0,
   requiredRuleTypes: ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'],
   // Every check that must pass before `main` moves. `verify` is the merge gate and the
-  // canonical local command; the other three are the policy checks added in v0.48.0,
-  // promoted to required in v0.51.0. Each one triggers on `pull_request`, which is the
-  // property that matters — a required check that no workflow produces never reports, and
-  // the pull request then waits for it forever.
+  // canonical local command; the next three are the policy checks added in v0.48.0,
+  // promoted to required in v0.51.0; `browser` is the Playwright suite added in v0.54.0
+  // and promoted in v0.55.0. Each one triggers on `pull_request`, which is the property
+  // that matters — a required check that no workflow produces never reports, and the pull
+  // request then waits for it forever.
+  //
+  // `browser` carries an ordering trap the others do not: it is produced by `browser.yml`,
+  // which has to be on the branch being merged for the check to appear at all. A pull
+  // request opened from a branch cut before `browser.yml` landed shows no `browser` check
+  // and is blocked until it is rebased onto `main` — which is the behavior wanted, but
+  // only if whoever is waiting knows why nothing is reporting.
   statusContexts: [
     'verify',
     'Branching Strategy',
     'Conventional Commits',
     'Every action is pinned to a commit SHA',
+    'browser',
   ],
   strictStatusChecks: true,
   reviewThreadResolution: true,
