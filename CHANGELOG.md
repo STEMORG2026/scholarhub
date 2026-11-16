@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.54.0] - 2026-11-16
+
+### Added — the browser suite runs on every pull request, in its own workflow
+
+v0.53.0 added `npm run test:browser` and pointed it at the built app, but nothing ran it
+unattended: it was the one check a reader could break and still merge. `.github/workflows/browser.yml`
+now installs the Chromium build the lockfile pins and runs that same command on every pull request
+and every push to `main`.
+
+**It is a separate workflow, not a job in `ci.yml`.** `ci.yml` states its own contract in its first
+comment — exactly the canonical local entry point, "no bespoke set of checks" — and this suite needs
+a ~200 MB browser download before it can assert anything, which `npm test` on a developer's machine
+neither does nor should. Adding it there would have meant either rewriting that contract or quietly
+adding a minute to the merge gate. The jobs are independent, so the cost is paid in parallel and
+`verify` is no slower than it was.
+
+**It reports; it does not gate.** Only `verify` is a required check, and promoting another one is a
+three-place edit (the ruleset, `scripts/check-branch-protection.mjs`, `.github/BRANCH-PROTECTION.md`)
+that belongs in one change of its own — the same path the policy checks took in v0.51.0. A red browser
+run is visible in the PR's checks list today; it is not yet able to stop a merge.
+
+**The step guards against a run that asserts nothing.** A browser suite that silently finds no tests
+exits 0 and looks exactly like a suite that found six, which is the failure `ci.yml` already guards
+on the build side by asserting a deployable bundle exists. The count is parsed from `node --test`'s
+output in either shape — TAP (`# pass 6`) under CI, the spec reporter (`ℹ pass 6`) on a terminal — and
+a count below one fails the step. Both directions were observed before shipping: the real suite
+parses to 6, and an empty report fails; a failing suite aborts the step through `pipefail` before the
+count is ever read.
+
+Verification available here, none of it a claim about GitHub's runners: the workflow parses, `actionlint`
+is clean (exit 0), the repository's own action-pin check finds no unpinned `uses:` in it, and the suite
+it starts passes **6 / 6** against `dist/` locally. The workflow itself has not been executed on
+GitHub from this machine, so the Chromium `--with-deps` install on `ubuntu-latest` is reasoned from
+Playwright's own guidance and confirmed only to the extent that the same version runs here.
+
 ## [0.53.1] - 2026-11-16
 
 ### Fixed — the HIGH advisory in a production dependency, and the gate that let it in

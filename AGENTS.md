@@ -204,6 +204,7 @@ Four layers, and only the last two are authoritative:
 | Workflow | Job(s) | Gates a merge? |
 |---|---|---|
 | `ci.yml` | `verify` | **Yes** — the merge gate |
+| `browser.yml` | `browser` | No — runs `npm run test:browser` against the built app in headless Chromium |
 | `conventions.yml` | `Branching Strategy`, `Conventional Commits`, `Branch protection still matches its documentation` | **Two of the three** — the first two are required; the protection job reports |
 | `action-pins.yml` | `Every action is pinned to a commit SHA` | **Yes** — required |
 | `codeql.yml` | `Analyze (javascript-typescript)`, `Analyze (actions)` | No — reports to the Security tab |
@@ -214,6 +215,8 @@ Four layers, and only the last two are authoritative:
 **A workflow that reports a required check must trigger on `pull_request`.** A required check that no workflow produces never reports, so the pull request waits for it forever. That is a whole-repository deadlock rather than a red build — every PR blocked, with nothing visibly broken — and it is worth checking by name before adding a check to the ruleset.
 
 `conventions.yml` and `action-pins.yml` are deliberately separate from `ci.yml` so that the required checks have one clear owner. `ci.yml` runs the canonical local command and must stay reproducible on a developer's machine; the policy checks are not that.
+
+`browser.yml` is separate for the same reason, with a different asymmetry: its suite needs a ~200 MB Chromium download before it can run, which `npm test` does not and should not require. Keeping it out of `ci.yml` leaves the merge gate's duration unchanged — the jobs are independent, so its cost is paid in parallel. It is **not** a required check yet, and promoting it means the same three-file edit the policy checks needed: the ruleset, `scripts/check-branch-protection.mjs`, and `.github/BRANCH-PROTECTION.md` in one change.
 
 **`check:protection` is a job here rather than a required check, on purpose.** It reads the live ruleset over the network; making it required would mean a GitHub API outage blocks every merge. It is still run on every pull request, so a drift from `.github/BRANCH-PROTECTION.md` is visible immediately.
 
