@@ -43,39 +43,13 @@ export const UNKNOWN_REASONS = [
   'no-scale', // a value with no scale cannot be compared against a scaled rule
 ];
 
-/**
- * Does a record carry a machine-comparable GPA requirement?
- *
- * This reads the catalog's *current* shape — `eligibility.gpa_minimum`, which
- * is `null`, a number, or a prose string — without changing it. Phase 2 may
- * give it a richer shape; this function is where that change would land, and
- * nothing else in the app has to know.
- */
-export function gpaRequirement(record) {
-  const raw = record && record.eligibility ? record.eligibility.gpa_minimum : undefined;
-  // The scale a numeric requirement is written on. No record in the catalog
-  // carries this yet — it is part of the Phase 2 shape — so it is read when
-  // present and left `null` when not, and a `null` scale is treated as *unknown
-  // scale*, never as "assume 4.0".
-  const rawScale = record && record.eligibility ? record.eligibility.gpa_scale : undefined;
-
-  if (raw === null || raw === undefined || raw === '') {
-    return { kind: 'absent' };
-  }
-  if (typeof raw === 'number') {
-    return { kind: 'numeric', value: raw, scale: typeof rawScale === 'number' ? rawScale : null };
-  }
-  if (typeof raw === 'string') {
-    // "No minimum GPA is stated in the Edital" is a *requirement that is
-    // explicitly absent* — a different fact from "not recorded", and it is
-    // detected by the phrase rather than by an empty value.
-    if (/\bno\s+(?:minimum\s+)?(?:gpa|cgpa)\b|\bno\s+threshold\b/i.test(raw)) {
-      return { kind: 'none-stated', text: raw };
-    }
-    return { kind: 'prose', text: raw };
-  }
-  return { kind: 'absent' };
-}
+// The catalog's legacy `eligibility.gpa_minimum` scalar used to be the fallback
+// requirement here, read by a `gpaRequirement()` function. It was dropped in
+// v0.53.0: every figure it carried was already recorded, verbatim, in
+// `data/requirements.json`, and the five prose values could never be compared
+// anyway. A record with no sourced requirement is `absent`, which renders as
+// "not recorded" — the safe direction. **Do not reintroduce a catalog-side
+// scalar**: it would be a second, unreviewed source for the same fact.
 
 /**
  * Compare one confirmed GPA value against one record's recorded requirement.
@@ -89,8 +63,11 @@ export function gpaRequirement(record) {
  * to pick the branch their transcript belongs to, and ScholarHub hands the rule
  * back rather than choosing for them.
  */
-export function compareGpa(record, value, requirement, classRank) {
-  const req = requirement || gpaRequirement(record);
+export function compareGpa(_record, value, requirement, classRank) {
+  // `_record` is accepted — callers and tests pass the catalog record — and
+  // deliberately not read: the sourced requirement is the only source, so a
+  // record with no requirement is `absent` and renders as "not recorded".
+  const req = requirement || { kind: 'absent' };
 
   // 5. No figure — and this is where two facts that used to share a sentence
   //    come apart. `checked: true` means the provider's own page was read and
@@ -236,15 +213,16 @@ export function compareGpa(record, value, requirement, classRank) {
     };
   }
 
-  // 4b. An unparsed string from the catalog. It may genuinely list several
-  //     scales, which is why the rule is handed back rather than one branch being
-  //     chosen — the reader's transcript decides.
+  // 4b. An unparsed rule that may genuinely list several scales, which is why it
+  //     is handed back rather than one branch being chosen — the reader's
+  //     transcript decides.
   //
   //     This sentence is correct here and false anywhere else. It was nearly
   //     deleted while fixing 4a: the wired file sends its prose findings through
   //     `criterion-only`, so nothing in the *current* data reaches this branch,
   //     and `src/ingest.test.js` was the only thing that noticed. A branch that
-  //     no data reaches today is still reachable by a record nobody has sourced.
+  //     no data reaches today is still reachable through this function's public
+  //     `requirement` argument, which is why it stays.
   if (req.kind === 'prose') {
     return {
       verdict: 'unknown',
@@ -405,14 +383,13 @@ export const VERDICT_LABEL = {
 export function compareAllGpa(records, value, requirementsIndex, classRank) {
   const out = {};
   for (const record of records || []) {
-    // The sourced file wins when it has an entry, and the catalog scalar is the
-    // fallback. `requirementFor` returns `null` for a record the file covers but
-    // which carries no `gpa` requirement — a record can state a credit load and
-    // no grade rule — so the fallback is `gpaRequirement` rather than a guess.
-    const fromFile = requirementsIndex && requirementsIndex.get
+    // The sourced file is the only source. `requirementFor` returns `null` for a
+    // record the file does not cover, and for one it covers but which carries no
+    // `gpa` requirement — a record can state a credit load and no grade rule.
+    // `compareGpa` renders that as `not-recorded`, never as a guess.
+    const requirement = requirementsIndex && requirementsIndex.get
       ? requirementFor(requirementsIndex.get(record.id))
       : null;
-    const requirement = fromFile || gpaRequirement(record);
     out[record.id] = {
       requirement,
       ...compareGpa(record, value, requirement, classRank),

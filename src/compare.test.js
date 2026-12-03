@@ -13,7 +13,6 @@ import assert from 'node:assert/strict';
 import {
   VERDICTS,
   UNKNOWN_REASONS,
-  gpaRequirement,
   compareGpa,
   compareAllGpa,
   parseClassRank,
@@ -21,11 +20,12 @@ import {
 } from './compare.js';
 import { indexRequirements } from './requirements.js';
 
-/** A catalog record with a scalar `gpa_minimum`, as `data/scholarships.json` holds it. */
-const record = (id, gpa_minimum = null, gpa_scale = undefined) => ({
-  id,
-  eligibility: { gpa_minimum, ...(gpa_scale === undefined ? {} : { gpa_scale }) },
-});
+/**
+ * A catalog record. It carries no grade requirement: since v0.53.0 the only
+ * source of one is `data/requirements.json`, and the record is passed to
+ * `compareGpa` for context, not for a fallback.
+ */
+const record = (id) => ({ id, eligibility: { nationality: [] } });
 
 const gpa = (value, scale) => ({ value, scale });
 
@@ -121,10 +121,10 @@ test('the criterion sentence does not claim the provider weighs academic perform
 
 test('the two prose cases do NOT share a sentence', () => {
   // Provenance, not phrasing: a sourced finding is a criterion; an unparsed
-  // catalog string may list several scales. `src/ingest.test.js` caught this
-  // being collapsed — it was the only test that noticed, and it was right.
+  // string may list several scales. `src/ingest.test.js` caught this being
+  // collapsed — it was the only test that noticed, and it was right.
   const fromFile = compareGpa(record('a'), gpa(3.5, 4), { kind: 'criterion-only', text: 'x' });
-  const fromCatalog = compareGpa(record('a', 'a 2:1 or equivalent'), gpa(3.5, 4));
+  const fromCatalog = compareGpa(record('a'), gpa(3.5, 4), { kind: 'prose', text: 'a 2:1 or equivalent' });
   assert.notEqual(fromFile.sentence, fromCatalog.sentence);
   assert.notEqual(fromFile.reason, fromCatalog.reason);
 });
@@ -351,39 +351,42 @@ test('an out-of-range class position is rejected, not clamped', () => {
   }
 });
 
-// --- the catalog fallback ---------------------------------------------------
+// --- the single source ------------------------------------------------------
 
-test('gpaRequirement reads the catalog scalar without changing it', () => {
-  assert.equal(gpaRequirement(record('a')).kind, 'absent');
-  assert.equal(gpaRequirement(record('a', 3, 4)).kind, 'numeric');
-  assert.equal(gpaRequirement(record('a', 3, 4)).scale, 4);
-  assert.equal(gpaRequirement(record('a', 3)).scale, null, 'no scale recorded means null, not 4.0');
-  assert.equal(gpaRequirement(record('a', 'no minimum GPA is stated')).kind, 'none-stated');
-  assert.equal(gpaRequirement(record('a', 'a 2:1 or equivalent')).kind, 'prose');
+test('NEGATIVE CONTROL: a catalog scalar is not read, even when a record carries one', () => {
+  // `eligibility.gpa_minimum` was dropped in v0.53.0. This record still carries
+  // the old field on purpose: if a fallback is ever reintroduced, a reader would
+  // get a verdict from an unreviewed second source, and this is the test that
+  // says so.
+  const legacy = { id: 'a', eligibility: { gpa_minimum: 3.0, gpa_scale: 4 } };
+  const out = compareGpa(legacy, gpa(3.62, 4));
+  assert.equal(out.verdict, 'unknown');
+  assert.equal(out.reason, 'not-recorded');
 });
 
-// --- compareAllGpa: the file wins, the catalog is the fallback --------------
+// --- compareAllGpa: the sourced file is the only source --------------------
 
-test('the sourced file wins over the catalog scalar', () => {
+test('the sourced file is what produces the verdict', () => {
   const index = indexRequirements({
     a: { requirements: [{ kind: 'gpa', of: { kind: 'numeric', minimum: 3.5, scale: 4 }, text: 'x' }] },
   });
-  const out = compareAllGpa([record('a', null)], gpa(3.62, 4), index);
+  const out = compareAllGpa([record('a')], gpa(3.62, 4), index);
   assert.equal(out.a.verdict, 'meets');
   assert.equal(out.a.reason, null);
 });
 
-test('a record the file does not cover falls back to the catalog', () => {
+test('a record the file does not cover is "not recorded", never a guess', () => {
   const index = indexRequirements({ other: { requirements: [] } });
-  const out = compareAllGpa([record('a', 3, 4)], gpa(3.62, 4), index);
-  assert.equal(out.a.verdict, 'meets');
+  const out = compareAllGpa([record('a')], gpa(3.62, 4), index);
+  assert.equal(out.a.verdict, 'unknown');
+  assert.equal(out.a.reason, 'not-recorded');
 });
 
 test('an unstated record does not inherit the catalog sentence', () => {
   // The regression that matters most: before the wiring, every one of these
   // rendered "the catalog does not record a GPA requirement".
   const index = indexRequirements({ a: { requirements: [{ kind: 'gpa', of: { kind: 'unstated' }, text: undefined }] } });
-  const out = compareAllGpa([record('a', null)], gpa(3.62, 4), index);
+  const out = compareAllGpa([record('a')], gpa(3.62, 4), index);
   assert.equal(out.a.reason, 'not-published');
   assert.doesNotMatch(out.a.sentence, /does not record/i);
 });
@@ -392,21 +395,21 @@ test('a delegated record is reported as delegated end to end', () => {
   const index = indexRequirements({
     a: { requirements: [{ kind: 'gpa', of: { kind: 'prose', delegated_to: 'each of 34 institutions' }, text: 'x' }] },
   });
-  const out = compareAllGpa([record('a', null)], gpa(3.62, 4), index);
+  const out = compareAllGpa([record('a')], gpa(3.62, 4), index);
   assert.equal(out.a.reason, 'delegated');
   assert.match(out.a.sentence, /34 institutions/);
 });
 
-test('an entry with no gpa rule falls back rather than inventing one', () => {
+test('an entry with no gpa rule reports "not recorded" rather than inventing one', () => {
   const index = indexRequirements({
     a: { requirements: [{ kind: 'credits', of: { kind: 'count', minimum: 240, unit: 'ECTS' }, text: 'x' }] },
   });
-  const out = compareAllGpa([record('a', null)], gpa(3.62, 4), index);
+  const out = compareAllGpa([record('a')], gpa(3.62, 4), index);
   assert.equal(out.a.reason, 'not-recorded');
 });
 
 test('compareAllGpa returns a lookup keyed by record id, one entry per record', () => {
-  const out = compareAllGpa([record('a', null), record('b', 3, 4)], gpa(3.62, 4));
+  const out = compareAllGpa([record('a'), record('b')], gpa(3.62, 4));
   assert.deepEqual(Object.keys(out).sort(), ['a', 'b']);
 });
 

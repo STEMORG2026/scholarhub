@@ -13,6 +13,18 @@ test('catalog has stable unique IDs', () => {
   for (const id of ids) assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 });
 
+test('no record carries the retired GPA scalar', () => {
+  // `eligibility.gpa_minimum` / `gpa_scale` were dropped in v0.53.0: the grade
+  // bar lives in data/requirements.json, and a copy here would be a second,
+  // unreviewed source for the same fact. `scripts/validate-catalog.mjs` errors on
+  // it too; this asserts it on the real file rather than on a fixture.
+  const offenders = scholarships
+    .filter((entry) => entry.eligibility
+      && (Object.hasOwn(entry.eligibility, 'gpa_minimum') || Object.hasOwn(entry.eligibility, 'gpa_scale')))
+    .map((entry) => entry.id);
+  assert.deepEqual(offenders, [], 'these records still carry a retired GPA field: ' + offenders.join(', '));
+});
+
 test('records include core display and official source fields', () => {
   for (const entry of scholarships) {
     for (const key of ['name', 'provider', 'country', 'university', 'program_field', 'degree_level', 'eligibility', 'official_url']) {

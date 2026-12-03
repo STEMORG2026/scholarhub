@@ -3,8 +3,9 @@
 // `compare.js` was written in Phase 1 against the catalog's scalar
 // `eligibility.gpa_minimum`, and its `gpaRequirement()` was named in the comment
 // there as the seam where a richer shape would land — "nothing else in the app
-// has to know". This module is that landing. It maps one requirement from the
-// sourced file onto the *same* small shape `compareGpa` already consumes, so the
+// has to know". This module is that landing, and since v0.53.0 it is the *only*
+// source: the legacy scalar is gone from the catalog. It maps one requirement
+// from the sourced file onto the same small shape `compareGpa` consumes, so the
 // comparison logic is not rewritten, only fed.
 //
 // Three things this module deliberately does not do:
@@ -80,17 +81,15 @@ export function requirementFor(entry) {
       if (typeof rule.delegated_to === 'string' && rule.delegated_to.trim()) {
         return { kind: 'delegated', to: rule.delegated_to, text };
       }
-      // `criterion-only`, not `prose`. The two are different findings and the
-      // difference is provenance, which only this mapper knows:
+      // `criterion-only`, not `prose`. A **file** prose rule means "the provider
+      // weighs academic performance and publishes no bar" — the sourcing pass
+      // writes one only after reading the page and finding no figure. The
+      // catalog's prose `gpa_minimum` used to be the other shape, `prose`, and it
+      // may well have listed several scales; that field was dropped in v0.53.0,
+      // so nothing in the current data can produce it.
       //
-      //   - a **file** prose rule means "the provider weighs academic
-      //     performance and publishes no bar" — the sourcing pass writes one only
-      //     after reading the page and finding no figure;
-      //   - a **catalog** prose `gpa_minimum` is an unparsed string that may well
-      //     list several scales, which is why `compareGpa` hands it back rather
-      //     than picking one.
-      //
-      // They must not share a sentence. The catalog case is `prose`; this is not.
+      // The two must not share a sentence: "a criterion is weighed" and "this
+      // rule has more than one scale" are different findings.
       return { kind: 'criterion-only', text };
 
     default:

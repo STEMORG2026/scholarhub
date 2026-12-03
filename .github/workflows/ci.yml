@@ -9,12 +9,21 @@ name: CI
 # that did exist.
 #
 # WHAT IT RUNS
-# Exactly the canonical local entry point — `npm test`, then `npm run build`.
-# No bespoke set of checks: a CI job that runs its own private list drifts from
-# what a developer can reproduce, and a green local run stops predicting a green
-# pipeline. `npm test` is itself a chain (unit tests → catalog validation →
-# requirements validation → render smoke test), so adding a stage to it
-# automatically adds it here.
+# The canonical local entry points — `npm test`, then `npm run build`, then
+# `npm run check:secrets`. No bespoke set of checks: a CI job that runs its own
+# private list drifts from what a developer can reproduce, and a green local run
+# stops predicting a green pipeline. `npm test` is itself a chain (unit tests →
+# catalog validation → requirements validation → render smoke test), so adding a
+# stage to it automatically adds it here.
+#
+# WHY THE SECRET SCAN IS A SECOND ENTRY POINT RATHER THAN A STAGE OF `npm test`
+# It needs a binary that most machines do not have, and `npm test` must stay
+# runnable with nothing but `npm ci`. Making the scan part of the chain would
+# turn a missing `gitleaks` into a red `npm test` on every fresh clone — the
+# fastest way to teach people to ignore the gate. As its own documented command it
+# is still one command for a developer to reproduce, which is the property that
+# matters. It also runs in `verify` rather than a workflow of its own, so a leaked
+# credential blocks a merge without a sixth required context to keep in sync.
 #
 # WHY THE RUNTIME IS PINNED
 # Node is pinned to the major the project is developed on, and the action majors
@@ -61,14 +70,21 @@ jobs:
     steps:
       # `persist-credentials: false` — this job only reads, so it has no reason
       # to leave a token in `.git/config` where a later step's script could use
-      # it. The checkout is also shallow by default, which is all this needs;
-      # full history buys nothing when no step inspects it.
+      # it.
       # Pinned to a commit SHA, with the tag in a trailing comment so Dependabot can
       # still raise update PRs. A mutable tag can be moved under you by whoever owns
       # the action — and these were bumped by Dependabot days ago.
+      #
+      # `fetch-depth: 0` because the secret scan reads history, not the working
+      # tree: a key that was committed and deleted in a later commit is still in
+      # every clone, and a shallow checkout cannot see it. This was 72 commits /
+      # ~2 MB when the scan was added, so the cost is a few seconds; the day it is
+      # not, the answer is to pin the depth to a number that still covers the
+      # history people have, not to go back to depth 1 and call it scanned.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       # v5 is the major that targets the Node 24 runtime. v4 targets Node 20,
       # which GitHub force-runs on 24 and warns about on every run ("Node.js 20
@@ -78,6 +94,38 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+
+      # Real secret scanning, over the whole history. The local pre-commit hook
+      # has a heuristic pre-filter and says so in its own header; this is the
+      # authority, and `.gitleaks.toml` is where the one deliberate fixture is
+      # allowlisted by sentinel.
+      #
+      # WHY THE BINARY IS DOWNLOADED AND CHECKSUM-VERIFIED INSTEAD OF USING
+      # `gitleaks/gitleaks-action`: that action requires a `GITLEAKS_LICENSE`
+      # secret for organisation-owned repositories and fails closed without one,
+      # which would make this step red for a reason unrelated to the repository.
+      # The version is pinned exactly (not `8`, not `latest`) and so is the
+      # SHA-256 from the release's own `checksums.txt` — a tag can be moved, a
+      # checksum pinned in a reviewed commit cannot.
+      #
+      # It installs into a directory this job owns and appends it to
+      # `$GITHUB_PATH`, rather than dropping the binary in `/usr/local/bin`:
+      # that path is root-owned on a hosted runner, so the step would fail on
+      # permissions before it ever scanned anything.
+      - name: Install gitleaks 8.30.1 (checksum-verified)
+        run: |
+          url=https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -fsSL --retry 3 -o /tmp/gitleaks.tar.gz "$url"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          mkdir -p "$HOME/.local/bin"
+          install -m 0755 /tmp/gitleaks "$HOME/.local/bin/gitleaks"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/gitleaks" version
+
+      # The same command a developer runs. Exit status 1 means a leak, and it is
+      # allowed to fail the job — that is the whole point of having it here.
+      - run: npm run check:secrets
 
       # `npm ci` runs `prepublish`/`prepare` scripts from the lockfile's
       # packages. `--ignore-scripts` is deliberately NOT used here: this project
@@ -112,12 +160,24 @@ jobs:
             exit 1
           fi
 
-      # A dependency advisory is not a build failure — this project's one
-      # known advisory is transitive and cannot be fixed without a lockfile
-      # decision the owner has deliberately deferred. So it is reported, not
-      # enforced: the same asymmetry the catalog uses for links that return
-      # 401/403, where the honest answer is "unverified", not "broken".
-      # `|| true` keeps the job green while still putting the finding in the log
-      # where it is greppable and impossible to have never seen.
-      - name: Report dependency advisories (non-blocking)
+      # An advisory in a *production* dependency is different from one in a build
+      # tool: the first ships to a reader, the second only runs here. So the
+      # production set is enforced and the development set is reported.
+      #
+      # Production dependencies were clean on 2026-11-16, after `vite` 8.3.1 ->
+      # 8.3.8 (four advisories: `launch-editor` command execution on Windows and
+      # two out-of-`server.fs` file disclosures). The blocking check is what
+      # stops the next one arriving unnoticed, which is how this one got in.
+      - name: Fail on advisories in production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Reported, not enforced — the same asymmetry the catalog uses for links
+      # that return 401/403, where the honest answer is "unverified", not
+      # "broken". What remains after the line above are two lint-time tools
+      # (`minimatch` through eslint, `zod` through eslint-plugin-react-hooks),
+      # neither of which reaches a reader's browser, and fixing them means a
+      # lockfile decision the owner has deliberately deferred. `|| true` keeps
+      # the job green while still putting the finding in the log where it is
+      # greppable and impossible to have never seen.
+      - name: Report advisories in dev dependencies (non-blocking)
         run: npm audit --audit-level=high || true

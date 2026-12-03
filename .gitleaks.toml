@@ -1,0 +1,41 @@
+# gitleaks configuration: the upstream ruleset, plus one allowlist entry.
+#
+# WHAT RUNS THIS
+# `.github/workflows/ci.yml` (step "Scan the whole history for secrets") and
+# `npm run check:secrets` locally. Both scan `--log-opts=--all` — the full
+# history, not the working tree — because a credential that was committed and
+# later deleted is still in the clone everyone already has.
+#
+# WHY EXTEND INSTEAD OF REPLACE
+# `useDefault = true` keeps every upstream rule and every upstream fix. A
+# hand-written ruleset starts correct and then silently stops improving.
+
+[extend]
+useDefault = true
+
+# WHY A SENTINEL REGEX, AND NOT A `.gitleaksignore` FINGERPRINT
+#
+# A fingerprint is `<commit>:<file>:<rule>:<line>`, so it names one commit. The
+# same deliberate string in any later commit, or quoted in a document, produces a
+# fresh fingerprint and a fresh failure. That is not hypothetical here: the first
+# full-history run reported this repository's single fixture **twice**, once at
+# `src/chat.test.js:27` where it is defined and once at
+# `USA-AUDIT-TRIAGE-2026-10-31.md:98` where the triage quotes it. A fingerprint
+# allowlist would have needed two entries on day one and a third after the next
+# edit to either file.
+#
+# So the allowlist names the *sentinel* — the narrowest thing that is also
+# stable. It is deliberately NOT a path allowlist: allowing `src/chat.test.js`
+# would ignore every future credential pasted into that file, which is precisely
+# the file most likely to hold a realistic-looking test string.
+#
+# `sk-test-` with a **dash** is not a credential format any provider issues.
+# Stripe's test mode is `sk_test_` (underscore) and its live mode `sk_live_`;
+# OpenAI's are `sk-proj-…` / `sk-svcacct-…` followed by 40+ mixed-case characters,
+# which this pattern cannot match because it requires hexadecimal. The fixture is
+# 16 hex characters after the dash, and nothing that reaches a real key does.
+
+[[allowlists]]
+description = "Deliberate test fixture: the fake key src/chat.test.js asserts is sent in a header and never in the body"
+regexTarget = "match"
+regexes = ['''sk-test-[0-9a-f]{16,}''']

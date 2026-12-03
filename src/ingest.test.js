@@ -25,11 +25,11 @@ import {
 } from './ingest.js';
 
 import {
-  gpaRequirement,
   compareGpa,
   compareAllGpa,
   VERDICT_LABEL,
 } from './compare.js';
+import { indexRequirements } from './requirements.js';
 
 // --- format detection -------------------------------------------------------
 
@@ -412,39 +412,44 @@ test('a real generated DOCX yields every value in its table', async () => {
 
 // --- the comparison engine --------------------------------------------------
 
-const numericRecord = { id: 'x', eligibility: { gpa_minimum: 3.0, gpa_scale: 4 } };
-const nullRecord = { id: 'y', eligibility: { gpa_minimum: null } };
-const unscaledRecord = { id: 'u', eligibility: { gpa_minimum: 3.0 } };
-const proseRecord = {
-  id: 'gks',
-  eligibility: {
-    gpa_minimum:
-      'A cumulative GPA of at least 2.64/4.0, 2.80/4.3, 2.91/4.5 or 3.23/5.0 — or a score percentile of 80% or above on a 100-point scale',
-  },
-};
-const noneStatedRecord = { id: 'pec', eligibility: { gpa_minimum: 'No minimum GPA is stated in the Edital' } };
+// Since v0.53.0 a requirement comes from `data/requirements.json` and nowhere
+// else, so these fixtures are the shapes that mapper produces, not catalog
+// scalars. The catalog records exist only to be passed through.
+const numericRecord = { id: 'x' };
+const nullRecord = { id: 'y' };
+const unscaledRecord = { id: 'u' };
+const proseRecord = { id: 'gks' };
+const noneStatedRecord = { id: 'pec' };
 
-test('gpaRequirement classifies the catalog shapes it actually contains', () => {
-  assert.equal(gpaRequirement(numericRecord).kind, 'numeric');
-  assert.equal(gpaRequirement(nullRecord).kind, 'absent');
-  assert.equal(gpaRequirement(proseRecord).kind, 'prose');
-  assert.equal(gpaRequirement(noneStatedRecord).kind, 'none-stated');
-  assert.equal(gpaRequirement({}).kind, 'absent');
-  assert.equal(gpaRequirement(null).kind, 'absent');
+const numericReq = { kind: 'numeric', value: 3.0, scale: 4 };
+const unscaledReq = { kind: 'numeric', value: 3.0, scale: null };
+const proseReq = {
+  kind: 'prose',
+  text: 'A cumulative GPA of at least 2.64/4.0, 2.80/4.3, 2.91/4.5 or 3.23/5.0 — or a score percentile of 80% or above on a 100-point scale',
+};
+const noneStatedReq = { kind: 'none-stated', text: 'No minimum GPA is stated in the Edital' };
+
+// The single-source rule, pinned: the catalog used to carry a `gpa_minimum`
+// scalar that acted as a fallback. Dropping it means a record with no sourced
+// requirement is never compared, whatever fields the record happens to hold.
+test('NEGATIVE CONTROL: no catalog field produces a requirement', () => {
+  const legacy = { id: 'legacy', eligibility: { gpa_minimum: 3.0, gpa_scale: 4 } };
+  const out = compareGpa(legacy, { value: 3.62, scale: 4 });
+  assert.equal(out.verdict, 'unknown');
+  assert.equal(out.reason, 'not-recorded');
 });
 
-test('a numeric requirement with no recorded scale is carried as an unknown scale, never assumed /4.0', () => {
-  const req = gpaRequirement(unscaledRecord);
-  assert.equal(req.kind, 'numeric');
-  assert.equal(req.value, 3.0);
-  assert.equal(req.scale, null, 'a scale was assumed for a requirement that does not record one');
+test('a numeric requirement with no recorded scale keeps the unknown scale, never assumes /4.0', () => {
+  assert.equal(unscaledReq.kind, 'numeric');
+  assert.equal(unscaledReq.value, 3.0);
+  assert.equal(unscaledReq.scale, null, 'a scale was assumed for a requirement that does not record one');
 });
 
 test('NEGATIVE CONTROL: an unscaled requirement is not compared against a scaled value', () => {
   // Every record in the catalog today is in this state: a number with no scale.
   // Assuming the reader's scale would turn a /5.0 threshold into a /4.0 one and
   // silently fail an eligible applicant.
-  const out = compareGpa(unscaledRecord, { value: 4.5, scale: 4 });
+  const out = compareGpa(unscaledRecord, { value: 4.5, scale: 4 }, unscaledReq);
   assert.equal(out.verdict, 'unknown');
   assert.equal(out.reason, 'no-scale');
 });
@@ -452,48 +457,48 @@ test('NEGATIVE CONTROL: an unscaled requirement is not compared against a scaled
 test('THE CORE INVARIANT: the default verdict is unknown, never meets', () => {
   // A record whose requirement is not recorded must never come back "meets",
   // no matter what value the reader has confirmed.
-  const out = compareGpa(nullRecord, { value: 4, scale: 4 });
+  const out = compareGpa(nullRecord, { value: 4, scale: 4 }, null);
   assert.equal(out.verdict, 'unknown');
   assert.equal(out.reason, 'not-recorded');
 });
 
 test('an unconfirmed value yields unknown, not a comparison against nothing', () => {
-  const out = compareGpa(numericRecord, null);
+  const out = compareGpa(numericRecord, null, numericReq);
   assert.equal(out.verdict, 'unknown');
   assert.equal(out.reason, 'no-value');
 });
 
 test('a confirmed value on the same scale is actually compared', () => {
-  const above = compareGpa(numericRecord, { value: 3.62, scale: 4 });
+  const above = compareGpa(numericRecord, { value: 3.62, scale: 4 }, numericReq);
   assert.equal(above.verdict, 'meets');
 
-  const below = compareGpa(numericRecord, { value: 2.5, scale: 4 });
+  const below = compareGpa(numericRecord, { value: 2.5, scale: 4 }, numericReq);
   assert.equal(below.verdict, 'fails');
 });
 
 test('exactly at the threshold counts as meeting it', () => {
-  const edge = compareGpa(numericRecord, { value: 3.0, scale: 4 });
+  const edge = compareGpa(numericRecord, { value: 3.0, scale: 4 }, numericReq);
   assert.equal(edge.verdict, 'meets');
 });
 
 test('a value with no scale cannot be compared, even against a real threshold', () => {
-  const out = compareGpa(numericRecord, { value: 3.62, scale: null });
+  const out = compareGpa(numericRecord, { value: 3.62, scale: null }, numericReq);
   assert.equal(out.verdict, 'unknown');
   assert.equal(out.reason, 'no-scale');
 });
 
 test('a value on a different scale is unknown, not coerced', () => {
   // 3.62 on a 4.0 scale is not compared against a threshold written on 5.0.
-  const scaleFive = { id: 'z', eligibility: { gpa_minimum: 4.0, gpa_scale: 5 } };
-  const out = compareGpa(scaleFive, { value: 3.62, scale: 4 });
+  const scaleFive = { id: 'z' };
+  const out = compareGpa(scaleFive, { value: 3.62, scale: 4 }, { kind: 'numeric', value: 4.0, scale: 5 });
   assert.equal(out.verdict, 'unknown');
   assert.equal(out.reason, 'unresolvable');
   assert.match(out.sentence, /5-point scale/);
 });
 
 test('"no threshold stated" and "not recorded" are different sentences', () => {
-  const none = compareGpa(noneStatedRecord, { value: 3.62, scale: 4 });
-  const absent = compareGpa(nullRecord, { value: 3.62, scale: 4 });
+  const none = compareGpa(noneStatedRecord, { value: 3.62, scale: 4 }, noneStatedReq);
+  const absent = compareGpa(nullRecord, { value: 3.62, scale: 4 }, null);
 
   assert.equal(none.verdict, 'unknown');
   assert.equal(absent.verdict, 'unknown');
@@ -505,14 +510,19 @@ test('"no threshold stated" and "not recorded" are different sentences', () => {
 });
 
 test('a prose requirement hands the rule back instead of choosing a branch', () => {
-  const out = compareGpa(proseRecord, { value: 3.62, scale: 4 });
+  const out = compareGpa(proseRecord, { value: 3.62, scale: 4 }, proseReq);
   assert.equal(out.verdict, 'unknown');
   assert.equal(out.reason, 'unresolvable');
   assert.ok(out.quote.includes('2.64/4.0'), 'the rule was not handed back');
 });
 
 test('compareAllGpa covers every record and never throws on a sparse catalog', () => {
-  const out = compareAllGpa([numericRecord, nullRecord, proseRecord, noneStatedRecord], { value: 3.62, scale: 4 });
+  const index = indexRequirements({
+    x: { requirements: [{ kind: 'gpa', of: { kind: 'numeric', minimum: 3.0, scale: 4 }, text: 'x' }] },
+    gks: { requirements: [{ kind: 'gpa', of: { kind: 'prose' }, text: proseReq.text }] },
+    pec: { requirements: [{ kind: 'gpa', of: { kind: 'none-stated', quote: 'No minimum GPA is stated in the Edital.' }, text: noneStatedReq.text }] },
+  });
+  const out = compareAllGpa([numericRecord, nullRecord, proseRecord, noneStatedRecord], { value: 3.62, scale: 4 }, index);
   assert.equal(Object.keys(out).length, 4);
   assert.equal(out.x.verdict, 'meets');
   assert.equal(out.y.verdict, 'unknown');

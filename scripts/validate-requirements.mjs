@@ -36,9 +36,6 @@ const REQUIREMENT_KINDS = new Set(['gpa', 'language', 'credits']);
 const RULE_KINDS = new Set(['numeric', 'branches', 'percentile', 'rank', 'count', 'prose', 'none-stated', 'unstated']);
 // Kinds whose whole content is a number, and which therefore must carry one.
 const NUMERIC_RULE_KINDS = new Set(['numeric', 'percentile', 'rank']);
-// Kinds that state a figure a comparison can actually run on. Used for the
-// catalog-divergence warning, which is about numbers a reader could see.
-const FIGURE_RULE_KINDS = new Set(['numeric', 'branches', 'percentile', 'rank']);
 // Kinds that are their own text, and must say so.
 const TEXT_RULE_KINDS = new Set(['prose', 'none-stated']);
 
@@ -387,26 +384,10 @@ for (const recordId of ids) {
     }
   });
 
-  // A record that carries requirements should still say so on the record itself,
-  // or the two files can disagree about whether a requirement exists at all.
-  //
-  // Only a *figure* counts for this warning. `src/compare.js` reads the catalog's
-  // `eligibility.gpa_minimum` scalar, which can hold null, a number or a prose
-  // string — so a number here with `null` there is a divergence a reader can
-  // actually see. A `prose`, `none-stated` or `unstated` finding cannot be
-  // written into that scalar in any shape that renders differently, and the
-  // sourcing pass is going to produce dozens of them: warning on all of them
-  // would bury the few that matter. A warning nobody can act on teaches people
-  // to ignore warnings.
-  const catalogEntry = catalogById.get(recordId);
-  if (catalogEntry && catalogEntry.eligibility && catalogEntry.eligibility.gpa_minimum === null) {
-    const hasGpaFigure = entry.requirements.some(
-      (r) => r && r.kind === 'gpa' && r.of && FIGURE_RULE_KINDS.has(r.of.kind),
-    );
-    if (hasGpaFigure) {
-      warn(recordId, 'now carries a comparable GPA figure here, but the catalog record still has eligibility.gpa_minimum = null — the two disagree');
-    }
-  }
+  // The catalog-divergence warning that used to live here is gone with the field
+  // it compared against: `eligibility.gpa_minimum` was dropped in v0.53.0, so
+  // this file is the only place a GPA bar is recorded. `scripts/validate-catalog.mjs`
+  // now errors if the scalar reappears, which is the guard that replaced it.
 }
 
 console.log('\nValidation complete: ' + errors + ' error(s), ' + warnings + ' warning(s).');

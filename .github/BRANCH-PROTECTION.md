@@ -7,7 +7,7 @@ scrollback, not in the repository.
 
 ## The rule
 
-**Nothing reaches `main` except through a pull request that passes four checks:**
+**Nothing reaches `main` except through a pull request that passes five checks:**
 
 | Required check | Owned by | What it decides |
 |---|---|---|
@@ -15,11 +15,21 @@ scrollback, not in the repository.
 | `Branching Strategy` | `conventions.yml` | The branch is `<type>/<slug>`. |
 | `Conventional Commits` | `conventions.yml` | Every commit in the range is a Conventional Commit. |
 | `Every action is pinned to a commit SHA` | `action-pins.yml` | No workflow references a mutable action tag. |
+| `browser` | `browser.yml` | `npm run test:browser` — the built app clicked through in headless Chromium. |
 
 **A required check must be one a workflow on `main` actually produces, and that workflow must
 trigger on `pull_request`.** A required check that nothing produces never reports, so the pull
 request waits for it forever — a whole-repository deadlock rather than a red build, with nothing
-visibly broken. All four above satisfy this; check it by name before adding a fifth.
+visibly broken. All five above satisfy this; check it by name before adding a sixth.
+
+**`browser` carries one ordering trap the others do not.** The check is produced by `browser.yml`,
+so a pull request whose head predates that file shows **no** `browser` check and cannot merge until
+it is rebased onto `main`. Nothing is broken in that case — the required check is simply absent —
+which is exactly the deadlock shape described above, arriving through a branch instead of a
+missing workflow. The remedy is a rebase (or a re-run once the branch contains the file), and the
+promotion was made in the order this file prescribes: expectation in
+`scripts/check-branch-protection.mjs` first, the verifier watched failing with
+`expected to include "browser"`, then the live ruleset changed, then the verifier green.
 
 ## Where it lives
 
@@ -31,7 +41,7 @@ sources of truth for the same rule is two places for it to drift.
 
 | Rule | Setting | Why |
 |---|---|---|
-| `required_status_checks` | the **four** contexts in the table above, `strict_required_status_checks_policy: true` | CI can be red and a merge still succeed without this — the gate was advisory until v0.30.0. Each context is a **job** name, not a workflow name, so renaming a job requires updating the ruleset in the same change or the gate waits forever. |
+| `required_status_checks` | the **five** contexts in the table above, `strict_required_status_checks_policy: true` | CI can be red and a merge still succeed without this — the gate was advisory until v0.30.0. Each context is a **job** name, not a workflow name, so renaming a job requires updating the ruleset in the same change or the gate waits forever. |
 | `pull_request` | `required_review_thread_resolution: true` | An unresolved review comment blocks the merge. |
 | `deletion` | — | `main` cannot be deleted. |
 | `non_fast_forward` | — | History cannot be rewritten under anyone who has cloned. |
@@ -70,7 +80,7 @@ Run it in the same breath as the direct-push probe:
 SHA=$(git commit-tree "$(git rev-parse origin/main^{tree})" -p "$(git rev-parse origin/main)" -m "gate probe")
 git push origin "$SHA:refs/heads/main"
 # expect: ! [remote rejected] ... (push declined due to repository rule violations)
-#         remote: - Required status check "<one of the four>" is expected.
+#         remote: - Required status check "<one of the five>" is expected.
 ```
 
 The probe uses a **dangling commit object**, so nothing in the working tree or on any
@@ -78,4 +88,4 @@ branch moves. `git push origin main` with nothing to push prints `Everything up-
 and proves nothing, and the usual alternative — commit and `git reset --hard` afterwards
 — is a destructive operation on the branch being protected.
 
-_Snapshot taken 2026-10-09; the script is the source of truth, not this file._
+_Snapshot taken 2026-11-16 (v0.55.0 added `browser`); the script is the source of truth, not this file._

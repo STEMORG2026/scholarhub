@@ -1,0 +1,97 @@
+name: Browser suite
+
+# WHY THIS EXISTS
+# `npm run test:browser` is the only check in this repository that loads the built
+# app in a real browser and clicks a reader through the eligibility flow. The Node
+# suites stop at the module boundary: they can prove `compareAllGpa` returns the
+# right verdict, but not that the verdict reaches the panel a reader is looking at.
+# That gap is not hypothetical — the negative control for this suite deleted
+# `onComparison(comparison)` in `src/IngestPanel.jsx`, which leaves the Node e2e
+# suite at 4/4 green while two browser tests fail. A callback that nobody calls is
+# invisible to every check that never renders.
+#
+# WHY IT IS NOT A JOB IN `ci.yml`
+# `ci.yml` states its own contract at the top: exactly the canonical local entry
+# point, "no bespoke set of checks", because a CI job that runs a private list
+# drifts from what a developer can reproduce. This suite needs a ~200 MB Chromium
+# download before it can run at all, which is not something `npm test` on a
+# developer's machine does or should do. Putting it there would either break that
+# contract or silently add a minute to the merge gate. Same reasoning that keeps
+# `conventions.yml` and `action-pins.yml` in their own files: one owner per check.
+# The jobs are independent, so this one's cost is paid in parallel, not by `verify`.
+#
+# NOT A REQUIRED CHECK, ON PURPOSE
+# Today only `verify` is required, and adding a check to the ruleset is a separate
+# decision that has to be made in three places at once (the ruleset,
+# `scripts/check-branch-protection.mjs`, `.github/BRANCH-PROTECTION.md`). Until
+# that decision is taken, this reports on every pull request — a red browser run is
+# visible in the PR checks list, it just does not block a merge. Promotion is the
+# same edit it was for the policy checks: add `browser` to the ruleset and to those
+# two files in one change.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege: this job only reads the repository.
+permissions:
+  contents: read
+
+# A second push to the same branch makes the first run's answer worthless. `main`
+# is exempt for the same reason as in `ci.yml`: a push there is the merge itself,
+# and its result is the record of what shipped.
+concurrency:
+  group: browser-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  browser:
+    # This name is the check context. If it is ever renamed, say so in
+    # `AGENTS.md`'s workflow table — and if it is promoted to required, in the
+    # ruleset and `check-branch-protection.mjs` in the same change.
+    name: browser
+    runs-on: ubuntu-latest
+    # Cold path is roughly: npm ci (~25 s) + Chromium download (~40 s) + apt libs
+    # (~20 s) + build and 6 browser tests (~15 s). Fifteen minutes is generous
+    # against that and still fires on a genuine hang — a `vite preview` that never
+    # binds, or a `page.waitFor…` that never settles.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      # `--no-install` so npx cannot decide to fetch a different Playwright from
+      # the registry: the browser build must match the `playwright` version the
+      # lockfile pins, or the suite fails with a revision that does not exist.
+      # `--with-deps` installs the shared libraries a headless Chromium needs on a
+      # bare runner; without them the browser starts and dies with no useful error.
+      - name: Install the pinned Chromium
+        run: npx --no-install playwright install --with-deps chromium
+
+      # The suite builds the app itself (`test:browser` = `build` + `node --test`),
+      # so this is the same command a developer runs locally — no bespoke CI list.
+      #
+      # The count guard is the point of wrapping it. A browser run that asserts
+      # nothing exits 0 and looks identical to one that asserted everything, which
+      # is exactly the failure mode `ci.yml` guards against by asserting the build
+      # produced a deployable bundle. `node --test` prints TAP in CI (`# pass 6`)
+      # and the spec reporter on a TTY (`ℹ pass 6`); both are accepted.
+      - name: Run the browser suite against the built app
+        run: |
+          set -o pipefail
+          npm run test:browser 2>&1 | tee /tmp/browser.log
+          pass=$(grep -oE '^[[:space:]]*(#|ℹ) pass [0-9]+' /tmp/browser.log | tail -1 | grep -oE '[0-9]+$' || true)
+          if [ -z "$pass" ] || [ "$pass" -lt 1 ]; then
+            echo "::error::the browser suite reported no passing tests; a run that asserts nothing is not a pass"
+            exit 1
+          fi
+          echo "browser tests passed: $pass"

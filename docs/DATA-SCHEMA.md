@@ -15,7 +15,7 @@ The catalog is static JSON consumed in the browser. A scholarship entry is a rec
 | `deadline` | `YYYY-MM-DD` or `null` | A single published closing date. `null` means unknown, cycle-dependent, or split by field/country — do not invent a date to fill the gap. If set, `last_verified` is required and `status` must not be `verify`. |
 | `deadline_notes` (optional) | string | Use when the cycle has no single date: an application window, field-split deadlines, or a country-specific rule. Prefer this over forcing a misleading `deadline`. Omit the field rather than leaving it empty. |
 | `duration` | string | Award/course terms as published. |
-| `eligibility` | object | `nationality` list, `gpa_minimum` number or null, `language_requirements` map, `age_limit` number/string/null, `other` string. **Prose**, kept for provenance and nuance; machine-readable nationality rules live in `nationality_scope`. |
+| `eligibility` | object | `nationality` list, `language_requirements` map, `age_limit` number/string/null, `other` string. **Prose**, kept for provenance and nuance; machine-readable nationality rules live in `nationality_scope`. **No grade bar lives here** — `gpa_minimum` and `gpa_scale` were removed in v0.53.0 and the validator rejects them; see [Requirements](REQUIREMENTS-SCHEMA.md). |
 | `nationality_scope` | object | How the record answers "may someone from my country apply?". See [Nationality scope](#nationality-scope). |
 | `country_notes` (optional) | object | Country name → a note that applies only to that country (quota, age cap, national deadline, exclusion). Omit rather than leaving it empty. |
 | `benefits` | string[] | Explicitly qualified if contingent. |

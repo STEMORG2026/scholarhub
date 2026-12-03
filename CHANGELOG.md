@@ -1,5 +1,254 @@
 # Changelog
 
+## [0.56.0] - 2026-11-16
+
+### Added — real secret scanning over the whole history, gating `verify`
+
+`SUP-007` from the 2026-10-31 audit, and the only finding in that report worth acting on. Until now
+the only secret guard was stage 1 of `githooks/pre-commit`: a regex pre-filter over *added lines*
+that its own header describes as "NOT a substitute for real secret scanning". It could not see the
+case that matters, a credential already in the history, because deleting a committed key does not
+remove it from a single clone.
+
+`verify` now runs `npm run check:secrets` — gitleaks 8.30.1 over `--log-opts=--all` — after a
+full-history checkout. **The scan is a step inside `verify` rather than a workflow of its own**, so a
+leaked credential blocks a merge without adding a sixth required context: the `browser` promotion in
+v0.55.0 showed what a new required check costs, and this one needs no ruleset change at all.
+
+**Two decisions were made by running the tool, not by reading its documentation.**
+
+1. **The allowlist is a sentinel, not a `.gitleaksignore` fingerprint.** The triage predicted "one
+   fingerprint on day one". The first full-history run found the fixture **twice** —
+   `src/chat.test.js:27` where it is defined, and `USA-AUDIT-TRIAGE-2026-10-31.md:98` where the
+   triage quotes it — because a fingerprint is `commit:file:rule:line` and names one commit. The
+   config therefore allowlists `sk-test-<hex>` with `regexTarget = "match"`: the narrowest thing
+   that is also stable. It is deliberately not a path allowlist, which would blind the scanner in
+   the file most likely to hold a realistic-looking string.
+2. **The binary is checksum-pinned, not `gitleaks/gitleaks-action`.** That action requires a
+   `GITLEAKS_LICENSE` secret for organisation-owned repositories and fails closed without one, so
+   the step would have gone red for a reason unrelated to this code. CI downloads the pinned
+   v8.30.1 tarball and verifies the SHA-256 published in the release's own `checksums.txt`
+   (`551f6fc8…2470eb`) before installing it. This also corrects the note in the v0.52.0 entry that
+   this needed "a paid gitleaks licence": the scanner is free and Apache-2.0; it is the GitHub
+   *action* wrapper that is licensed for organisations, and using the binary directly avoids it.
+
+**Both controls were run, and the scanner was proved still able to fail.** Full history: 72 commits,
+1.97 MB, **0 findings**, exit 0. Then the same config against a scratch repository with planted
+credentials: `ghp_…`, `xoxb-…`, `sk_test_…` and a generic `password = …` were each reported, so the
+allowlist did not disable the ruleset. `sk-test-` with a dash is not a format any provider issues —
+Stripe's test mode is `sk_test_` with an underscore — and the pattern requires hexadecimal, so no
+live key can match it.
+
+The honest limits: the scan reads history, so the first pull request after this lands pays a
+full-history checkout (a few seconds at 72 commits / 2 MB); it will not catch a key that was never
+committed; and `npm run check:secrets` fails on a machine without the `gitleaks` binary, which is why
+it is not a stage of `npm test` — `npm test` must stay runnable with nothing but `npm ci`.
+
+## [0.55.0] - 2026-11-16
+
+### Changed — the `browser` check is required, so the eligibility flow can block a merge
+
+v0.54.0 made the browser suite run on every pull request; nothing made it matter. A red browser run
+was a signal in the checks list, and a maintainer could merge past it — the same gap `verify` had
+before v0.30.0, when `required_status_checks` was `null` and CI could be red while `main` moved.
+
+**`browser` is now the fifth required context** on `main`, in the ruleset `main-protection`
+(`24695557`), alongside `verify`, `Branching Strategy`, `Conventional Commits` and `Every action is
+pinned to a commit SHA`. The change touched the three places this repository already prescribes, and
+in its prescribed order:
+
+1. `scripts/check-branch-protection.mjs` — expectation updated first, so the verifier could fail on
+the real difference rather than on nothing. It did, naming the missing context:
+`required status checks are [verify, Branching Strategy, Conventional Commits, Every action is
+pinned to a commit SHA], expected to include "browser"`.
+2. The **live ruleset**, changed second, after the pre-change snapshot was saved
+(`rulesets/24695557`, 1,346 bytes) so the edit is reversible.
+3. `.github/BRANCH-PROTECTION.md` — four checks become five.
+
+**The edit was surgical, and that was checked rather than assumed.** The ruleset was read back after
+the write and compared field by field against the snapshot: `enforcement`, `bypass_actors` (still
+empty), `conditions`, and the `deletion`, `non_fast_forward` and `pull_request` rules are byte-identical,
+including `require_extra_approval_for_unattributed_changes`, which a naive PUT could have dropped
+silently. Only `required_status_checks.required_status_checks` changed, from four contexts to five.
+`npm run check:protection` then exited 0.
+
+**One trap is new, and it is written down where the next person will hit it.** Every earlier required
+check was produced by a workflow already on `main`. `browser` is produced by `browser.yml`, so a pull
+request whose head predates that file produces **no** `browser` check at all and waits forever — the
+"required check that never reports" deadlock this document has warned about since v0.48.0, arriving
+through a branch instead of a missing workflow. A rebase fixes it. It is recorded in
+`BRANCH-PROTECTION.md` and `AGENTS.md`.
+
+**Not re-proved by the direct-push probe.** The documented proof is a dangling commit pushed at
+`main`, expecting `Required status check "…" is expected`. Nothing was pushed from this machine this
+session, so that probe was not run; the evidence here is the verifier reading the live ruleset, which
+is the source of truth this repository settled on precisely because the push-based proof lived only in
+scrollback. The gate's behavior is unchanged except for the extra context — but that is reasoned from
+the ruleset, not observed at the remote.
+
+## [0.54.0] - 2026-11-16
+
+### Added — the browser suite runs on every pull request, in its own workflow
+
+v0.53.0 added `npm run test:browser` and pointed it at the built app, but nothing ran it
+unattended: it was the one check a reader could break and still merge. `.github/workflows/browser.yml`
+now installs the Chromium build the lockfile pins and runs that same command on every pull request
+and every push to `main`.
+
+**It is a separate workflow, not a job in `ci.yml`.** `ci.yml` states its own contract in its first
+comment — exactly the canonical local entry point, "no bespoke set of checks" — and this suite needs
+a ~200 MB browser download before it can assert anything, which `npm test` on a developer's machine
+neither does nor should. Adding it there would have meant either rewriting that contract or quietly
+adding a minute to the merge gate. The jobs are independent, so the cost is paid in parallel and
+`verify` is no slower than it was.
+
+**It reports; it does not gate.** Only `verify` is a required check, and promoting another one is a
+three-place edit (the ruleset, `scripts/check-branch-protection.mjs`, `.github/BRANCH-PROTECTION.md`)
+that belongs in one change of its own — the same path the policy checks took in v0.51.0. A red browser
+run is visible in the PR's checks list today; it is not yet able to stop a merge.
+
+**The step guards against a run that asserts nothing.** A browser suite that silently finds no tests
+exits 0 and looks exactly like a suite that found six, which is the failure `ci.yml` already guards
+on the build side by asserting a deployable bundle exists. The count is parsed from `node --test`'s
+output in either shape — TAP (`# pass 6`) under CI, the spec reporter (`ℹ pass 6`) on a terminal — and
+a count below one fails the step. Both directions were observed before shipping: the real suite
+parses to 6, and an empty report fails; a failing suite aborts the step through `pipefail` before the
+count is ever read.
+
+Verification available here, none of it a claim about GitHub's runners: the workflow parses, `actionlint`
+is clean (exit 0), the repository's own action-pin check finds no unpinned `uses:` in it, and the suite
+it starts passes **6 / 6** against `dist/` locally. The workflow itself has not been executed on
+GitHub from this machine, so the Chromium `--with-deps` install on `ubuntu-latest` is reasoned from
+Playwright's own guidance and confirmed only to the extent that the same version runs here.
+
+## [0.53.1] - 2026-11-16
+
+### Fixed — the HIGH advisory in a production dependency, and the gate that let it in
+
+`npm audit --omit=dev` reported **one high-severity advisory**: `vite@8.3.1` stood inside the
+vulnerable range for four advisories — three in `launch-editor` (Windows command execution and a
+bypassable `fs.existsSync` existence check) and two where Vite itself could serve files from outside
+`server.fs.allow`, plus a `?vite-wasm-instance` read of the first four bytes of such a file. That set
+is reachable through the dev and preview servers, which this project runs locally and in CI's build
+step, so "it is only the build tool" was the wrong place to draw the line for the sandbox-breaking
+ones.
+
+**Bumped `vite` 8.3.1 → 8.3.8**, exact-pinned as the rest of the manifest is. `npm audit --omit=dev`
+now reports **0 vulnerabilities**. The rebuild moved the main bundle from **501,044 → 501,287 bytes**,
+still under the 512,000-byte ceiling CI enforces, and `npm run test:browser` passes on the new
+version — which matters more than the unit gate here, because it is the one check that actually
+exercises `vite preview` rather than merely importing the modules it builds.
+
+**Why it had been sitting there:** the CI step was `npm audit --audit-level=high || true`, justified by
+a comment claiming "this project's one known advisory is transitive and cannot be fixed without a
+lockfile decision the owner has deliberately deferred". That sentence had outlived its subject — the
+advisory it described was fixed releases ago, and the step had quietly been reporting a *fixable*
+production advisory on every run for months, in a log nobody was told was supposed to stay empty.
+
+So the step is now split by reach:
+
+- **`npm audit --omit=dev --audit-level=high` — blocking.** A production advisory ships to a reader.
+- **`npm audit --audit-level=high` — reported, not enforced.** What remains are two lint-time tools
+  (`minimatch` through eslint, `zod` through eslint-plugin-react-hooks); neither reaches the browser,
+  and fixing them is a lockfile decision, not a bug. Reported in the log, as before.
+
+`npm test` stays at **302 / 302**, 0 errors / 0 warnings from both validators, 28 renders, coverage
+95.68 / 87.67 / 95.45. The lockfile gained seven entries, all optional wasm fallbacks for rolldown
+(`@rolldown/binding-wasm32-wasi` and its `@emnapi` / `@napi-rs` helpers); none is installed here.
+
+## [0.53.0] - 2026-11-16
+
+### Changed — one source for the grade bar: the catalog scalar is gone
+
+The last item in `docs/CONTINUATION.md` was the legacy `eligibility.gpa_minimum` scalar, and the note
+there said the right move was **to drop it rather than reconcile it**. This does that.
+
+`data/requirements.json` has been the source since v0.37.0; the scalar was kept as a fallback for
+unsourced records, and five validation warnings marked records where the two disagreed. Now:
+
+- **The field is removed from all 50 records** — 32 on their own line, 18 inline. The rewrite was
+  proved cosmetic-plus-one-key by `deepStrictEqual` against `git show HEAD:data/scholarships.json`
+  with the key deleted: 50 records in, 50 records out, no other semantic change.
+- **`gpaRequirement()` is deleted.** `compareGpa` no longer falls back: a record with no sourced
+  requirement is `not-recorded`, and a record the file does not cover cannot borrow a number from a
+  second, unreviewed source. The `prose` branch stays — it is reachable through the public
+  `requirement` argument — but no data reaches it any more, and its comment now says so.
+- **The five prose values were verified before deletion.** `groundwater-emjm`,
+  `mext-research-students`, `gks-graduate`, `kaust-fellowship` and `pec-pg-brazil` carry the same
+  sentences in `data/requirements.json`, byte-for-byte, because that is where they were transcribed
+  from. Nothing was lost.
+- **The divergence warning is replaced by a hard error.** `scripts/validate-requirements.mjs` no
+  longer warns that the two files disagree — `scripts/validate-catalog.mjs` now **fails** if
+  `gpa_minimum` or `gpa_scale` reappears on a record. A retired field that can silently return is
+  not retired.
+
+`npm test` goes from **0 errors / 5 warnings** to **0 errors / 0 warnings**. The tests that pinned the
+old fallback were rewritten as the opposite assertion: a record carrying the legacy scalar is now a
+**negative control** — it must come back `not-recorded`, so a reintroduced fallback fails the suite
+instead of quietly producing a verdict.
+
+### Added — an end-to-end suite for the eligibility comparison (`tests/e2e/`)
+
+Every existing test stopped at a boundary. `compare.test.js` feeds hand-built rules, `validate-*.mjs`
+read fixtures in a temp directory, and the render smoke test throws its HTML away. **Nothing asserted
+that a reader's real input produces a real verdict for a real record**, so a break in the seam between
+those pieces — a mapper that stopped mapping, a catalog id the requirements file keys differently, a
+rule kind the engine does not recognise — could pass every gate.
+
+`tests/e2e/eligibility.e2e.test.mjs` runs the journey over the files that ship:
+**transcript text → `extractGpa` → a confirmed value → `indexRequirements` → `compareAllGpa` →
+`summarise`**, and asserts named records rather than counts alone:
+
+| Journey | What it pins |
+|---|---|
+| A confirmed `3.62 / 4.0` | Exactly three records meet — `gks-graduate`, `kaust-fellowship`, `mext-research-students` — and 47 unknowns each carry a declared reason and a non-empty sentence. |
+| The four "no number" facts | `tu-delft` `unresolvable` (asks for the class position), `chevening` `delegated` (names the UK university), `gates-cambridge` `not-published`, `pec-pg-brazil` `no-requirement`, `kth` `criterion-only`, and CSC `not-recorded` — with the last two proven **not to share a sentence**. |
+| A class position | `"8 of 120"` parses to top **6.67%**, not 8%; the top-10% bars turn to `meets`; and at **33.33%** `daad-epos` (upper third, 33) **fails** while `ms2-emjm` (best 35%) **meets** — the backwards comparison, measured on real thresholds instead of fixtures. |
+| The summary strip | The reason histogram is a partition of the unknowns, and meets + fails + unknown equals the catalog size. |
+
+It is **not a browser test**: it runs under `node --test` with no DOM, so it stays inside the offline
+gate. The component above these modules only arranges state; the decisions live in the plain `.js`
+modules, which is what the standing "put anything worth testing in a plain `.js` module" rule is for.
+The browser-sized complement in the next section drives the rendered app; this suite keeps the engine
+covered without needing one.
+
+**The suite was proved to fail.** Inverting the rank comparison (`classRank <= req.value` → `>=`) leaves
+the other three tests green and fails exactly the class-position journey; the file was restored
+byte-identically and the run returned to 4/4. **4 tests, 298 → 302**; coverage 95.68 / 87.67 / 95.45
+against floors 92 / 82 / 92.
+
+### Added — the same journey, clicked through in a real headless browser
+
+The module-level suite above cannot see the failures that live between the modules and the reader: a
+panel that never mounts, a confirm button bound to the wrong proposal, a comparison computed and
+never handed to the dialog, a lazy chunk that 404s from `dist/`. The render smoke test cannot see them
+either — `renderToStaticMarkup` is synchronous, so the `import()` of `requirements.json` never resolves
+and the panel renders its fallback while looking healthy.
+
+`tests/e2e/browser/eligibility.browser.mjs` drives the **built** app with Playwright's Chromium and
+asserts what a reader sees. `npm run test:browser` builds first, then runs it: **6 tests, ~3 seconds.**
+
+| Click | Assertion |
+|---|---|
+| Load `dist/` | 50 cards, the page title, no `vite-error-overlay` — the lazy chunks resolve from the build, not a dev server |
+| Profile → type `8 of 120` → attach a transcript → **This is right** | The panel reports what it read, offers one proposal for `3.62 / 4`, and the confirmed chip shows the value and the file it came from |
+| Read the strip | `7 met · 0 not met · 43 not checkable`, and the lede separates **25** criterion-only, **2** no-threshold, **12** delegated, **1** unsourced |
+| Open the TU Delft record | `Your class position`, `Requirement met`, *"Your recorded position, top 6.67%, is within the top 10% this programme asks for."*, and the provider's own wording |
+| Open KTH | `Not checkable` and the criterion-only sentence, with **no** verdict label anywhere in the dialog |
+| Reload | The confirmed GPA and the typed position are both still there, because the write reached this device |
+
+**It was proved to fail on a defect the other suite cannot see.** Removing the panel's
+`onComparison(comparison)` call leaves the module-level suite green (4/4 — the engine is fine) and
+fails two browser tests: the record never receives its verdict. Restored byte-identically; 6/6 again.
+
+**One new devDependency: `playwright`** (the library, not the `@playwright/test` runner), because a
+headless-browser test needs a browser driver and there is none in this toolchain. Chromium is installed
+once with `npx playwright install chromium`; it is **not** vendored and not part of the app bundle.
+The file is named `*.browser.mjs` rather than `*.test.mjs` on purpose — default `node --test`
+discovery would otherwise pull it into `npm test`, which must stay offline, browser-free and fast.
+**CI does not run it yet**; wiring it means a job with `npx playwright install --with-deps chromium`,
+a decision about pipeline time that belongs to the owner.
+
 ## [0.52.1] - 2026-10-09
 
 ### Changed — the merge boundary is written down, and the trap in enforcing it

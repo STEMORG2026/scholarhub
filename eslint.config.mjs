@@ -40,9 +40,10 @@ export default [
     },
   },
 
-  // Node-side: the validators, the smoke test, the test files.
+  // Node-side: the validators, the smoke test, the test files — and the
+  // end-to-end suite, which reads the shipped data files from disk.
   {
-    files: ['scripts/**/*.mjs', 'data/**/*.js', 'src/**/*.test.js', '*.mjs'],
+    files: ['scripts/**/*.mjs', 'data/**/*.js', 'src/**/*.test.js', 'tests/**/*.mjs', '*.mjs'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
