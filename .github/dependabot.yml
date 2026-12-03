@@ -60,3 +60,12 @@ updates:
     labels:
       - dependencies
       - ci
+    # init and analyze must run the same codeql-action version: a workflow that
+    # mixes them fails with "Loaded a configuration file for version X, but
+    # running version Y". Grouping keeps Dependabot from opening one PR per
+    # action, which is how the v4.39.0 bump produced #42 and #43 and broke
+    # CodeQL on both.
+    groups:
+      codeql-action:
+        patterns:
+          - 'github/codeql-action*'
